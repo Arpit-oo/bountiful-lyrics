@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const types = { ".html": "text/html", ".js": "text/javascript" };
 createServer((req, res) => {
-  const path = normalize(join(here, req.url === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0])));
+  const url = decodeURIComponent(req.url.split("?")[0]);
+  const path = normalize(join(here, url === "/" ? "index.html" : url));
   if (!path.startsWith(here) || !existsSync(path)) {
     res.writeHead(404).end();
     return;

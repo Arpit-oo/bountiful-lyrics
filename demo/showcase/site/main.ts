@@ -22,8 +22,8 @@ const LINES: Array<[number, string]> = [
   [16400, "every heartbeat finds a rhyme"],
   [19600, "turn it up and let it glow"],
   [22800, "moonlight dancing on the road"],
-  [26000, "you and me and nowhere else"],
-  [29200, "drawing shapes across the sky"],
+  [26000, "oooh you and me"],
+  [29200, "drawing shapes (yeah yeah)"],
   [32400, "every word a falling star"],
   [35600, "stay with me until the dawn"],
 ];
@@ -56,9 +56,12 @@ root.className = "bl-overlay";
 root.dataset.mode = "fullscreen";
 document.body.appendChild(root);
 
-let settings: Settings = sanitizeSettings({ ...DEFAULT_SETTINGS, style: "constellation", background: "auto", glowAnimation: "music", starScale: 1.15, starTextScale: 1.15 });
+const startStyle = new URLSearchParams(location.search).get("style") ?? "constellation";
+let settings: Settings = sanitizeSettings({ ...DEFAULT_SETTINGS, style: startStyle as Settings["style"], background: "auto", glowAnimation: "music", starScale: 1.15, starTextScale: 1.15 });
 const stage = new Stage(root, settings, { lyrics: true, glow: true, transparent: false });
 const raw = LINES.map(([startMs, text], i) => ({ startMs, endMs: (LINES[i + 1]?.[0] ?? LOOP_MS - 600) - 250, text }));
+// Fake loudness: "turn it up and let it glow" is belted, so the shouting styles have a line to shout.
+stage.setLoudness(Array.from({ length: LOOP_MS / 250 }, (_, i) => ({ startMs: i * 250, endMs: i * 250 + 250, loudness: i * 250 >= 19600 && i * 250 < 22600 ? -1 : -15 + (Math.floor((i * 250) / 3200) % 4) * 1.6 + ((i * 7) % 5) * 0.3, bright: i * 250 >= 19600 && i * 250 < 22600 ? 60 : 10 })));
 stage.setLyrics(buildSyncedLyrics(raw, "Bountiful demo", LOOP_MS));
 stage.setBeats(Array.from({ length: Math.floor(LOOP_MS / BEAT_MS) }, (_, i) => i * BEAT_MS + 120));
 
@@ -126,6 +129,7 @@ const groups: Item[][] = [
     { label: "Fisheye", key: "style", patch: { style: "fisheye", background: "auto" }, title: "Fisheye", sub: "A rolling 3D word drum" },
     { label: "Codestyle", key: "style", patch: { style: "codestyle", background: "auto" }, title: "Codestyle", sub: "Lyrics typed as code" },
     { label: "Texting", key: "style", patch: { style: "chat", background: "auto" }, title: "Texting", sub: "Lyrics as a text conversation" },
+    { label: "Brat", key: "style", patch: { style: "brat", background: "auto" }, title: "Brat", sub: "Lowercase, lo-fi, lime green" },
   ],
   [
     { label: "Night sky", key: "background", patch: { background: "sky" }, title: "Night sky", sub: "A slowly turning sky, tinted by the album" },
@@ -134,7 +138,7 @@ const groups: Item[][] = [
   ],
   [
     { label: "Music Sync", key: "glowAnimation", patch: { glowAnimation: "music" }, title: "Music Sync glow", sub: "Light walks the edges on every beat" },
-    { label: "Orbit", key: "glowAnimation", patch: { glowAnimation: "orbit" }, title: "Orbit glow", sub: "Half the frame lit, kicking forward with the beat" },
+    { label: "Orbit", key: "glowAnimation", patch: { glowAnimation: "orbit" }, title: "Orbit glow", sub: "Light drifting round the edge, surging on every beat" },
   ],
 ];
 const buttons: Array<{ el: HTMLButtonElement; item: Item }> = [];

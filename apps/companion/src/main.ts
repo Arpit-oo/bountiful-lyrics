@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { CORE_CSS, DEFAULT_SETTINGS, FONT_CSS, openSettings, OVERLAY_CSS, PlaybackClock, sanitizeSettings, Stage, type Settings, type StyleIdOverride } from "./shared";
+import { CORE_CSS, DEFAULT_SETTINGS, FONT_CSS, openSettings, OVERLAY_CSS, PlaybackClock, sanitizeSettings, Stage, STYLE_IDS, type Settings, type StyleIdOverride } from "./shared";
 import { parseMessage, type CompanionMessage } from "@bountiful/protocol";
 
 declare global {
@@ -39,6 +39,8 @@ body.bl-quiet .bl-hint-fs{opacity:0}
 body:not(.bl-live) .bl-chrome-center,body:not(.bl-live) .bl-volume{opacity:.35;pointer-events:none}
 body.bl-quiet{cursor:none}
 .bl-wait[hidden]{display:none}
+.bl-toast{position:absolute;left:50%;top:28px;z-index:6;transform:translate(-50%,-8px);padding:9px 18px;border-radius:999px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:600 14px "BL Jakarta","Segoe UI",sans-serif;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.bl-toast.bl-show{opacity:1;transform:translate(-50%,0)}
 `;
 
 const style = document.createElement("style");
@@ -187,6 +189,31 @@ async function toggleFullscreen(force?: boolean): Promise<void> {
   await win.setFullscreen(next);
 }
 
+const STYLE_NAMES: Record<string, string> = { constellation: "Constellation", garden: "Garden", fisheye: "Fisheye", codestyle: "Code", chat: "Texting", brat: "Brat" };
+const toast = el("div", "bl-toast", document.body);
+toast.setAttribute("role", "status");
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+function showToast(text: string): void {
+  toast.textContent = text;
+  toast.classList.add("bl-show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("bl-show"), 1400);
+}
+
+/** Keys 1-6: same order as Spotify. Saved in Spotify too, and clears a tray override so it shows. */
+function pickStyle(index: number): void {
+  const style = STYLE_IDS[index];
+  if (!style) return;
+  if (view.style !== null) {
+    view = { ...view, style: null };
+    void invoke("follow_spotify");
+  }
+  settings = sanitizeSettings({ ...settings, style });
+  applyAll();
+  control("settings", { style });
+  showToast(STYLE_NAMES[style] ?? style);
+}
+
 function applyAll(): void {
   document.body.classList.toggle("bl-no-lyrics", !lyricsVisible());
   stage.applySettings(effective());
@@ -323,6 +350,7 @@ async function start(): Promise<void> {
       } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") control("seek", Math.max(0, clock.position() + (e.key === "ArrowRight" ? 5000 : -5000)));
       else if (e.key === "ArrowUp" || e.key === "ArrowDown") setVolume(Math.min(1, Math.max(0, Number(volume.value) / 1000 + (e.key === "ArrowUp" ? 0.05 : -0.05))));
       else if (e.key === "s" || e.key === "S") openPanel();
+      else if (e.key >= "1" && e.key <= "6") pickStyle(Number(e.key) - 1);
       else if (e.key === "n" || e.key === "N") control("next");
       else if (e.key === "p" || e.key === "P") control("previous");
       else return;
@@ -333,6 +361,7 @@ async function start(): Promise<void> {
     renderClock();
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") void invoke("close_idle");
+      else if (e.key >= "1" && e.key <= "6" && !e.ctrlKey && !e.altKey && !e.metaKey) pickStyle(Number(e.key) - 1);
     });
   }
 }

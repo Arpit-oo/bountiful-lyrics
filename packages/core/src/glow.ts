@@ -12,6 +12,19 @@ const SWEEP_MS = 620;
 const FLASH_MS = 560;
 /** Without beat data, still pulse gently at a calm tempo. */
 const FALLBACK_BEAT_MS = 1400;
+/** Orbit: resting drift in degrees per second (one lap in ~16 s); the echo turns the other way. */
+const ORBIT_DRIFT = 22.5;
+const ORBIT_ECHO_DRIFT = -13;
+/** Degrees a beat throws the arc forward on top of the drift, spread over the kick's decay. */
+const ORBIT_KICK = 34;
+const ORBIT_DOWN_KICK = 78;
+/** Seconds for the kick's extra speed and the beat flare to fade (time constants). */
+const ORBIT_KICK_TAU = 0.32;
+const ORBIT_FLARE_TAU = 0.42;
+/** Slow breath under everything, seconds per cycle. */
+const ORBIT_BREATH_S = 7.5;
+/** Where the arc's bright leading edge sits inside its conic gradient. */
+const ORBIT_HEAD_DEG = 172;
 
 /**
  * Screen-edge light. Three stacked layers (crisp line, tight bloom, wide haze) give the edge a
@@ -25,13 +38,16 @@ export class Glow {
   private readonly spots: HTMLElement[];
   private readonly edges: Record<"top" | "right" | "bottom" | "left", { el: HTMLElement; line: HTMLElement; comet: HTMLElement }>;
   private beatCount = 0;
-  private readonly orbit: HTMLElement[];
-  private readonly orbitRings: HTMLElement[] = [];
-  private readonly orbitWide: HTMLElement[] = [];
-  private readonly orbitDrift: HTMLElement[] = [];
-  private driftRuns: Animation[] = [];
+  private readonly orbit: { rings: HTMLElement[]; main: HTMLElement[]; echo: HTMLElement[]; wide: HTMLElement[]; head: HTMLElement; spill: HTMLElement };
   private orbitAngle = 0;
-  private orbitRun: Animation[] = [];
+  private echoAngle = 0;
+  /** Extra speed from beats (deg/s) for the main and echo arcs, and the beat flare (0..1). */
+  private kick = 0;
+  private echoKick = 0;
+  private flare = 0;
+  private orbitFrame = 0;
+  private orbitLast = 0;
+  private orbitClock = 0;
   /** Called on every beat pulse (true on the downbeat). */
   onBeat: ((strong: boolean) => void) | null = null;
   private lastFallback = 0;
@@ -54,18 +70,21 @@ export class Glow {
       return { el: holder, line: el("div", "bl-edge-line", holder), comet: el("div", "bl-edge-comet", holder) };
     };
     this.edges = { top: edge("top"), right: edge("right"), bottom: edge("bottom"), left: edge("left") };
-    // Orbit: half the frame lit, stepping around the edge with each beat.
-    // ring > drift (always turning) > beat (kicks forward on each beat) > arc + wide flash arc.
-    this.orbit = ["bl-orbit bl-orbit-bloom", "bl-orbit"].map((cls) => {
+    // Orbit: a lit arc that drifts around the frame and surges forward on each beat, with a
+    // fainter echo arc turning the other way. Three bands (soft inward haze, bloom, crisp edge)
+    // share each arc's rotation, and a soft lantern rides the arc's head and lights the screen.
+    this.orbit = { rings: [], main: [], echo: [], wide: [], spill: el("div", "bl-orbit-spill", this.el), head: el("div", "bl-orbit-head", this.el) };
+    for (const cls of ["bl-orbit bl-orbit-haze", "bl-orbit bl-orbit-bloom", "bl-orbit"]) {
       const ring = el("div", cls, this.el);
-      this.orbitRings.push(ring);
-      const drift = el("div", "bl-orbit-drift", ring);
-      this.orbitDrift.push(drift);
-      const beat = el("div", "bl-orbit-beat", drift);
-      el("div", "bl-orbit-spin", beat);
-      this.orbitWide.push(el("div", "bl-orbit-spin bl-orbit-wide", beat));
-      return beat;
-    });
+      this.orbit.rings.push(ring);
+      const echo = el("div", "bl-orbit-rot", ring);
+      el("div", "bl-orbit-spin bl-orbit-echo", echo);
+      this.orbit.echo.push(echo);
+      const main = el("div", "bl-orbit-rot", ring);
+      el("div", "bl-orbit-spin", main);
+      this.orbit.wide.push(el("div", "bl-orbit-spin bl-orbit-wide", main));
+      this.orbit.main.push(main);
+    }
     this.resize = new ResizeObserver(() => this.runSpots());
     this.resize.observe(this.el);
   }
@@ -135,20 +154,12 @@ export class Glow {
     // Music Sync uses travelling edge light over a dim frame; other modes use the full ring.
     this.el.dataset.mode = mode;
     // Music Sync and Orbit keep the full ring dim so the moving light stands out.
-    this.layerA.style.opacity = mode === "music" || mode === "orbit" ? "0.24" : "1";
+    this.layerA.style.opacity = mode === "music" ? "0.24" : mode === "orbit" ? "0.16" : "1";
     this.layerB.style.opacity = "0";
     this.size = { w: 0, h: 0 };
     this.runSpots();
-    this.orbitRun.forEach((r) => r.cancel());
-    this.orbitRun = [];
-    this.driftRuns.forEach((r) => r.cancel());
-    this.driftRuns = [];
-    if (mode === "orbit") {
-      this.stepOrbit(0, true);
-      if (!reducedMotion()) {
-        this.driftRuns = this.orbitDrift.map((d) => d.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 16000, iterations: Infinity, easing: "linear" }));
-      }
-    }
+    this.stopOrbit();
+    if (mode === "orbit") this.startOrbit();
     if (mode === "idle") {
       this.layerB.style.opacity = "";
       this.running.push(this.layerB.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
@@ -182,35 +193,81 @@ export class Glow {
   private beat(strong: boolean): void {
     if (this.mode === "orbit") {
       const n = this.beatCount++;
-      this.onBeat?.(strong && n % 4 === 0);
       const down = strong && n % 4 === 0;
-      this.stepOrbit(down ? 70 : 32, false);
-      if (!reducedMotion()) {
-        // The beat lands: the glow flares and the arc briefly stretches, then settles.
-        const [bloom, crisp] = this.orbitRings;
-        bloom?.animate([{ opacity: 1 }, { opacity: 0.85 }], { duration: down ? 620 : 420, easing: "cubic-bezier(.2,.7,.3,1)" });
-        crisp?.animate([{ filter: "brightness(1.7)" }, { filter: "brightness(1)" }], { duration: down ? 620 : 420, easing: "cubic-bezier(.2,.7,.3,1)" });
-        for (const wide of this.orbitWide) wide.animate([{ opacity: down ? 0.9 : 0.6 }, { opacity: 0 }], { duration: down ? 700 : 460, easing: "cubic-bezier(.2,.7,.3,1)" });
-      }
+      this.onBeat?.(down);
+      // Throw the arc forward: extra speed that decays, so it travels about KICK degrees further.
+      const kick = down ? ORBIT_DOWN_KICK : ORBIT_KICK;
+      this.kick += kick / ORBIT_KICK_TAU;
+      this.echoKick -= (kick * 0.45) / ORBIT_KICK_TAU;
+      this.flare = Math.min(1, this.flare + (down ? 1 : 0.6));
     } else {
       this.pulse(strong);
     }
   }
 
-  /** Glides the lit half of the frame forward; bigger step on the downbeat. */
-  private stepOrbit(degrees: number, reset: boolean): void {
-    if (reset) this.orbitAngle = 0;
-    const from = this.orbitAngle;
-    this.orbitAngle = (this.orbitAngle + degrees) % 3600;
-    const to = from + degrees;
-    // Settle the previous step so finished animations do not pile up.
-    this.orbitRun.forEach((r) => r.cancel());
-    this.orbitRun = [];
-    for (const spin of this.orbit) {
-      spin.style.transform = `rotate(${to}deg)`;
-      if (degrees === 0 || reducedMotion()) continue;
-      this.orbitRun.push(spin.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: degrees > 45 ? 560 : 420, easing: "cubic-bezier(.22,1,.36,1)" }));
-    }
+  private startOrbit(): void {
+    this.orbitAngle = 0;
+    this.echoAngle = 200;
+    this.kick = this.echoKick = this.flare = 0;
+    this.orbitLast = performance.now();
+    this.orbitClock = 0;
+    this.drawOrbit();
+    if (reducedMotion()) return;
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, Math.max(0, (now - this.orbitLast) / 1000));
+      this.orbitLast = now;
+      this.orbitClock += dt;
+      this.orbitAngle = (this.orbitAngle + (ORBIT_DRIFT + this.kick) * dt) % 360;
+      this.echoAngle = (this.echoAngle + (ORBIT_ECHO_DRIFT + this.echoKick) * dt + 360) % 360;
+      const decay = Math.exp(-dt / ORBIT_KICK_TAU);
+      this.kick *= decay;
+      this.echoKick *= decay;
+      this.flare *= Math.exp(-dt / ORBIT_FLARE_TAU);
+      if (!this.el.hidden) this.drawOrbit();
+      this.orbitFrame = requestAnimationFrame(tick);
+    };
+    this.orbitFrame = requestAnimationFrame(tick);
+  }
+
+  private stopOrbit(): void {
+    if (this.orbitFrame) cancelAnimationFrame(this.orbitFrame);
+    this.orbitFrame = 0;
+  }
+
+  /** One frame of Orbit: rotations, the breathing level, the beat flare and the lantern's place. */
+  private drawOrbit(): void {
+    const o = this.orbit;
+    const main = `rotate(${this.orbitAngle.toFixed(2)}deg)`;
+    const echo = `rotate(${this.echoAngle.toFixed(2)}deg)`;
+    for (const r of o.main) r.style.transform = main;
+    for (const r of o.echo) r.style.transform = echo;
+    // Breath: a slow swell; a beat flares everything, more so while the arc is racing.
+    const breath = 0.5 + 0.5 * Math.sin((this.orbitClock / ORBIT_BREATH_S) * Math.PI * 2);
+    const [haze, bloom, crisp] = o.rings;
+    if (haze) haze.style.opacity = Math.min(1, 0.34 + breath * 0.18 + this.flare * 0.4).toFixed(3);
+    if (bloom) bloom.style.opacity = Math.min(1, 0.72 + breath * 0.16 + this.flare * 0.3).toFixed(3);
+    if (crisp) crisp.style.opacity = Math.min(1, 0.7 + breath * 0.08 + this.flare * 0.3).toFixed(3);
+    for (const w of o.wide) w.style.opacity = (this.flare * 0.85).toFixed(3);
+    this.layerA.style.opacity = (0.13 + breath * 0.06 + this.flare * 0.12).toFixed(3);
+    // The lantern: where the arc's head meets the frame, in pixels.
+    const w = this.el.clientWidth;
+    const h = this.el.clientHeight;
+    if (!w || !h) return;
+    const phi = ((this.orbitAngle + ORBIT_HEAD_DEG) * Math.PI) / 180;
+    const dx = Math.sin(phi);
+    const dy = -Math.cos(phi);
+    const t = Math.min(w / 2 / Math.max(Math.abs(dx), 1e-6), h / 2 / Math.max(Math.abs(dy), 1e-6));
+    const x = w / 2 + dx * t;
+    const y = h / 2 + dy * t;
+    const s = Math.min(w, h) * (0.55 + this.flare * 0.25);
+    o.head.style.width = o.head.style.height = `${s.toFixed(0)}px`;
+    o.head.style.transform = `translate(${(x - s / 2).toFixed(1)}px, ${(y - s / 2).toFixed(1)}px)`;
+    o.head.style.opacity = Math.min(1, 0.45 + breath * 0.15 + this.flare * 0.4).toFixed(3);
+    // The spill: a wide, faint wash pulled toward the head, so the light reaches into the screen.
+    const sw = Math.max(w, h) * 1.1;
+    o.spill.style.width = o.spill.style.height = `${sw.toFixed(0)}px`;
+    o.spill.style.transform = `translate(${(w / 2 + dx * t * 0.55 - sw / 2).toFixed(1)}px, ${(h / 2 + dy * t * 0.55 - sw / 2).toFixed(1)}px)`;
+    o.spill.style.opacity = (0.1 + breath * 0.06 + this.flare * 0.14).toFixed(3);
   }
 
   /** One beat: light walks to the next edges, sweeping along them, and every fourth beat the whole frame flashes. */
@@ -244,6 +301,7 @@ export class Glow {
   }
 
   destroy(): void {
+    this.stopOrbit();
     this.resize.disconnect();
     this.running.forEach((a) => a.cancel());
     this.spotRuns.forEach((a) => a.cancel());

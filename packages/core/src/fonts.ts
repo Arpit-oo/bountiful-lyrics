@@ -1,5 +1,6 @@
 import anton from "@fontsource/anton/files/anton-latin-400-normal.woff2";
 import bagel from "@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2";
+import bangers from "@fontsource/bangers/files/bangers-latin-400-normal.woff2";
 import marker from "@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2";
 import shrikhand from "@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2";
 import dm from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2";
@@ -36,6 +37,7 @@ export const FONT_CSS = [
   face("BL Beth Ellen", bethellen, "truetype"),
   face("BL Chat Favour", chatfavour, "opentype"),
   face("BL Didoska", didoska, "truetype"),
+  face("BL Bangers", bangers),
 ].join("");
 
 export const FONT_STACKS: Record<FontId, string> = {
@@ -53,6 +55,7 @@ export const FONT_STACKS: Record<FontId, string> = {
   bethellen: `"BL Beth Ellen", "BL Jakarta", cursive`,
   chatfavour: `"BL Chat Favour", "BL Jakarta", sans-serif`,
   didoska: `"BL Didoska", "BL Serif", serif`,
+  bangers: `"BL Bangers", "BL Anton", sans-serif`,
   mono: `"BL Mono", Consolas, monospace`,
 };
 
@@ -71,5 +74,6 @@ export const FONT_LABELS: Record<FontId, string> = {
   bethellen: "Beth Ellen (handwritten)",
   chatfavour: "Chat Favour (display)",
   didoska: "Didoska (elegant)",
+  bangers: "Bangers (comic)",
   mono: "JetBrains Mono",
 };

@@ -1,5 +1,5 @@
 import { FONT_LABELS, FONT_STACKS } from "../fonts";
-import { BACKGROUND_IDS, DEFAULT_SETTINGS, DISPLAY_IDS, FONT_IDS, GLOW_ANIMATIONS, STYLE_IDS, type Settings } from "../settings";
+import { BACKGROUND_IDS, BRAT_THEMES, DEFAULT_SETTINGS, DISPLAY_IDS, FONT_IDS, GLOW_ANIMATIONS, STYLE_IDS, type Settings } from "../settings";
 
 const STYLE_INFO: Record<Settings["style"], { name: string; blurb: string; art: string }> = {
   constellation: {
@@ -21,6 +21,11 @@ const STYLE_INFO: Record<Settings["style"], { name: string; blurb: string; art: 
     name: "Codestyle",
     blurb: "Lyrics typed out as code",
     art: `<svg viewBox="0 0 120 70" font-family="Consolas,monospace" font-weight="700"><text x="60" y="22" font-size="8" text-anchor="middle" fill="currentColor" opacity=".4">i.got.that</text><text x="60" y="34" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">off(black, cadillac)</text><text x="54" y="50" font-size="11" text-anchor="middle" fill="currentColor">// midnight</text><rect x="92" y="41" width="6" height="11" fill="#ff3b4e"/></svg>`,
+  },
+  brat: {
+    name: "Brat",
+    blurb: "Lowercase, lo-fi, lime green",
+    art: `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#8ace00"/><g font-family="Arial,sans-serif" font-size="13" fill="#000" transform="scale(.85 1)" style="filter:blur(.4px)"><text x="34" y="27">i&#39;m so</text><text x="34" y="42">julia</text><text x="34" y="57">&lt;3</text></g></svg>`,
   },
   chat: {
     name: "Texting",
@@ -436,6 +441,19 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
     if (s.style === "fisheye" || s.style === "codestyle") {
       parts.push(section("Lens", row("Tilt", slider(0, 1, 0.05, s.tilt, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Tilt", (tilt) => set({ tilt })), "Each lyric leans and bends a little, like a real lens")));
     }
+    if (s.style === "brat") {
+      parts.push(
+        section(
+          "Brat",
+          row("Colours", segmented(BRAT_THEMES, { lime: "Lime", white: "White", sweat: "Blue & red" }, s.bratTheme, "Colours", (bratTheme) => set({ bratTheme }, true))),
+          row("Fuzz", slider(0, 1, 0.05, s.bratFuzz, (v) => (v === 0 ? "Sharp" : `${Math.round(v * 100)}%`), "Fuzz", (bratFuzz) => set({ bratFuzz })), "How low-res and blurry the lettering looks"),
+          row("Mirror", toggle(s.bratMirror, "Mirror", (bratMirror) => set({ bratMirror })), "Flip every line, like the remix cover"),
+          row("Shouting", slider(0, 1, 0.05, s.chatShout, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Shouting", (chatShout) => set({ chatShout })), "The loudest lines flip to heavy blue-and-red capitals. Needs Spotify's audio analysis"),
+          row("One side per singer", toggle(s.chatSingers, "One side per singer", (chatSingers) => set({ chatSingers })), "Duets: the second singer gets the white version. Needs a Genius token"),
+          row("Genius token", geniusInput(s.geniusToken, (geniusToken) => set({ geniusToken })), "Free: genius.com/api-clients → New API Client → Generate Access Token. Paste it here. Only sent to Genius"),
+        ),
+      );
+    }
     if (s.style === "chat") {
       const resetChat = h("button", "bl-btn bl-btn-quiet", "Use default colours");
       resetChat.type = "button";
@@ -494,7 +512,7 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
   const renderGlow = () => {
     const rows: HTMLElement[] = [
       row("Show glow", toggle(s.glowEnabled, "Show glow", (glowEnabled) => set({ glowEnabled }))),
-      row("Animation", segmented(GLOW_ANIMATIONS, GLOW_LABELS, s.glowAnimation, "Glow animation", (glowAnimation) => set({ glowAnimation }, true)), "Music Sync flashes edges on the beat · Orbit moves a half-frame arc around with each beat"),
+      row("Animation", segmented(GLOW_ANIMATIONS, GLOW_LABELS, s.glowAnimation, "Glow animation", (glowAnimation) => set({ glowAnimation }, true)), "Music Sync flashes edges on the beat · Orbit drifts a glow around the edge that surges on each beat"),
       row("Two colours", toggle(s.glowColors === 2, "Two colours", (two) => set({ glowColors: two ? 2 : 1 }))),
       row("Thickness", slider(1, 10, 1, s.glowThickness, (v) => `${v}px`, "Thickness", (glowThickness) => set({ glowThickness }))),
       row("Strength", slider(0, 80, 1, s.glowStrength, (v) => `${v}`, "Glow strength", (glowStrength) => set({ glowStrength }))),

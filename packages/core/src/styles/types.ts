@@ -7,6 +7,8 @@ export interface Renderer {
   setLoudness?(segments: LoudSegment[]): void;
   /** Who sings each line (null when unknown), or null to forget. Index-aligned with the lyrics. */
   setSingers?(singers: Array<string[] | null> | null): void;
+  /** The album cover URL, or null, for styles that cut it into their own backdrop. */
+  setArt?(url: string | null): void;
   update(positionMs: number): void;
   destroy(): void;
 }

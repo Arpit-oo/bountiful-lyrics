@@ -390,7 +390,7 @@ class App {
     if (path && /^(INPUT|SELECT|TEXTAREA)$/.test(path.tagName) && e.key !== "Escape") return;
     if (this.root.querySelector(".bl-scrim")) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const styles = ["constellation", "garden", "fisheye", "codestyle", "chat"] as const;
+    const styles = ["constellation", "garden", "fisheye", "codestyle", "chat", "brat"] as const;
     let used = true;
     if (key === "Escape") {
       if (document.fullscreenElement) void document.exitFullscreen();
@@ -403,7 +403,7 @@ class App {
       this.showLyrics = !this.showLyrics;
       this.renderView();
     } else if (key === "b") this.updateSettings({ background: this.settings.background === "art" ? "auto" : "art" });
-    else if (key >= "1" && key <= "5") {
+    else if (key >= "1" && key <= "6") {
       const style = styles[Number(key) - 1]!;
       this.updateSettings({ style });
       this.showToast(style === "chat" ? "Texting" : style[0]!.toUpperCase() + style.slice(1));

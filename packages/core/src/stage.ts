@@ -4,6 +4,7 @@ import { Glow } from "./glow";
 import type { SyncedLyrics } from "./lyrics/model";
 import type { BackgroundId, Settings } from "./settings";
 import { NightSky } from "./sky";
+import { BratRenderer } from "./styles/brat";
 import { ChatRenderer } from "./styles/chat";
 import type { LoudSegment } from "./timing/loudness";
 import { CodestyleRenderer } from "./styles/codestyle";
@@ -19,7 +20,7 @@ export interface StageLayers {
   transparent: boolean;
 }
 
-const RENDERERS = { chat: ChatRenderer, codestyle: CodestyleRenderer, constellation: ConstellationRenderer, fisheye: FisheyeRenderer, garden: GardenRenderer };
+const RENDERERS = { chat: ChatRenderer, codestyle: CodestyleRenderer, constellation: ConstellationRenderer, fisheye: FisheyeRenderer, garden: GardenRenderer, brat: BratRenderer };
 
 type ResolvedBackground = Exclude<BackgroundId, "auto"> | "none";
 
@@ -29,6 +30,8 @@ export function resolveBackground(settings: Pick<Settings, "background" | "style
   if (settings.background !== "auto") return settings.background;
   if (settings.style === "garden") return "gradient";
   if (settings.style === "chat") return "cinematic";
+  // Brat paints its own flat card, which shows on "black".
+  if (settings.style === "brat") return "black";
   return settings.style === "constellation" ? "black" : "ambient";
 }
 
@@ -87,6 +90,9 @@ export class Stage {
     // Garden keeps its serif unless a different face is picked.
     this.el.style.setProperty("--bl-garden-font", settings.font === "jakarta" ? FONT_STACKS.serif : FONT_STACKS[settings.font]);
     this.el.style.setProperty("--bl-scale", String(settings.textScale));
+    this.el.style.setProperty("--bl-brat-fuzz", String(settings.bratFuzz));
+    this.el.dataset.bratTheme = settings.bratTheme;
+    this.el.dataset.bratMirror = settings.bratMirror ? "1" : "0";
     this.el.style.setProperty("--bl-star-scale", String(settings.starScale));
     this.el.style.setProperty("--bl-star-text", String(settings.starTextScale));
     this.el.style.setProperty("--bl-tilt", String(settings.tilt));
@@ -169,6 +175,7 @@ export class Stage {
     this.el.dataset.style = this.settings.style;
     this.renderer = new RENDERERS[this.settings.style](this.lyricsHost);
     this.renderer.setLoudness?.(this.loudness);
+    this.renderer.setArt?.(this.layers.transparent ? null : this.artUrl);
     if (this.lyrics) {
       this.renderer.setLyrics(this.lyrics);
       this.renderer.setSingers?.(this.activeSingers());
@@ -190,6 +197,7 @@ export class Stage {
     if (url) this.backdrop.src = url;
     else this.backdrop.removeAttribute("src");
     if (url) void this.paintAmbient(url);
+    this.renderer?.setArt?.(this.layers.transparent ? null : url);
   }
 
   /** Ambient light: the art shrunk and blurred into a few colour blobs, drawn once per track. */

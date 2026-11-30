@@ -157,7 +157,7 @@ Three ways to view it, switchable from the bottom bar or Settings → Open in:
 - **Fullscreen**: takes over the screen. Press `F` to toggle, `Space` to play or pause, `Esc` to close.
 - **Pop-out window**: a separate always-on-top window for another monitor. Drag anywhere to move it, drag an edge or corner to resize (applied when you let go), double-click for fullscreen. It remembers its size and place and keeps animating when Spotify is minimised.
 
-Keys while open: `B` or `Esc` close, `F` fullscreen, `P` pop-out, `I` inside Spotify, `S` settings, `1`-`4` styles, `A` album art or style backdrop, `G` glow mode, `L` hide lyrics, arrows seek and volume, `M` mute.
+Keys while open: `B` or `Esc` close, `F` fullscreen, `P` pop-out, `I` inside Spotify, `S` settings, `1`-`6` styles, `A` album art or style backdrop, `G` glow mode, `L` hide lyrics, arrows seek and volume, `M` mute.
 
 Styles:
 
@@ -166,6 +166,7 @@ Styles:
 - **Fisheye**: a rolling 3D drum of words with icons and accent chips.
 - **Codestyle**: lyrics typed as code.
 - **Texting**: lyrics play out as a text conversation. Blue and grey bubbles in runs of two or three, typing dots in the gaps, and the odd shared-location card. Bubble colours are adjustable.
+- **Brat**: a flat lime card with lowercase, squeezed, slightly blurry Arial in a justified block. Few words come in huge, long lines pack tight, words fade up as they're sung. Shouted lines flip to heavy blue-and-red capitals, and a duet's second singer gets the white version. Colours (lime, white, blue & red), fuzz and mirror are in settings.
 
 Backgrounds: Match style, Atmospheric gradient (Garden's default), Cinematic blur, Ambient album colours, Frosted album art, Film grain, Night sky or Black. Backdrops lift softly on the beat. The cover/star button in the bottom bar flips between album art and the style's own backdrop.
 
@@ -186,7 +187,7 @@ npm run build -w @bountiful/companion
 apps\companion\src-tauri\target\release\bountiful-companion.exe
 ```
 
-A normal app window that shows the lyrics from Spotify: drag it to any monitor, resize it, F11 or double-click for fullscreen. The bar at the bottom controls Spotify (play, pause, skip, seek, volume) and the gear opens the same settings as the plugin. Keys: Space play/pause, N/P next/previous, arrows seek and volume, S settings.
+A normal app window that shows the lyrics from Spotify: drag it to any monitor, resize it, F11 or double-click for fullscreen. The bar at the bottom controls Spotify (play, pause, skip, seek, volume) and the gear opens the same settings as the plugin. Keys: Space play/pause, N/P next/previous, arrows seek and volume, S settings, 1-6 styles (Constellation, Garden, Fisheye, Code, Texting, Brat).
 
 With the companion running, the plugin's pop-out button opens this window (Spotify's own pop-out is limited to half a screen on one monitor). The tray icon can also draw the glow around your whole screen, choose displays and open idle mode. Closing the window quits the app unless the screen glow is on.
 
@@ -201,7 +202,7 @@ Built copies are already in `release/`, so you can skip the build and load them 
 - **Chrome, Brave, Edge**: open `chrome://extensions` (or `brave://extensions`, `edge://extensions`), turn on Developer mode, Load unpacked, pick `release/youtube-music-chrome`.
 - **Firefox (121+)**: open `about:debugging#/runtime/this-firefox`, Load Temporary Add-on, pick `release/youtube-music-firefox/manifest.json`. Temporary add-ons last until Firefox restarts; a permanent install needs Mozilla signing.
 
-On music.youtube.com press Alt+L (or the star button) to open it, Esc to go back. Inside: Q up next, S settings, 1-5 styles, F fullscreen, Space, arrows, M.
+On music.youtube.com press Alt+L (or the star button) to open it, Esc to go back. Inside: Q up next, S settings, 1-6 styles, F fullscreen, Space, arrows, M.
 
 YouTube Music does not provide beat data, so the beat glow modes pulse at a calm tempo there.
 

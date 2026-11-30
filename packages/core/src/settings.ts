@@ -1,9 +1,9 @@
 import { isHexColor } from "./color";
 
-export const STYLE_IDS = ["constellation", "garden", "fisheye", "codestyle", "chat"] as const;
+export const STYLE_IDS = ["constellation", "garden", "fisheye", "codestyle", "chat", "brat"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
-export const FONT_IDS = ["jakarta", "dm", "serif", "bagel", "shrikhand", "marker", "anton", "fredoka", "gluten", "samarkan", "electro", "bethellen", "chatfavour", "didoska", "mono"] as const;
+export const FONT_IDS = ["jakarta", "dm", "serif", "bagel", "shrikhand", "marker", "anton", "fredoka", "gluten", "samarkan", "electro", "bethellen", "chatfavour", "didoska", "bangers", "mono"] as const;
 export type FontId = (typeof FONT_IDS)[number];
 
 export const BACKGROUND_IDS = ["auto", "gradient", "cinematic", "ambient", "art", "raw", "grain", "sky", "black"] as const;
@@ -11,6 +11,9 @@ export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 export const DISPLAY_IDS = ["page", "fullscreen", "window"] as const;
 export type DisplayId = (typeof DISPLAY_IDS)[number];
+
+export const BRAT_THEMES = ["lime", "white", "sweat"] as const;
+export type BratTheme = (typeof BRAT_THEMES)[number];
 
 export const GLOW_ANIMATIONS = ["music", "orbit", "default", "idle", "none"] as const;
 export type GlowAnimation = (typeof GLOW_ANIMATIONS)[number];
@@ -65,6 +68,12 @@ export interface Settings {
   chatSingers: boolean;
   /** The user's own Genius API token, used only to look songs up on api.genius.com. */
   geniusToken: string;
+  /** Brat: the flat colour scheme. */
+  bratTheme: BratTheme;
+  /** Brat: how lo-fi and blurry the lettering is, 0 = sharp. */
+  bratFuzz: number;
+  /** Brat: mirror every line. */
+  bratMirror: boolean;
   companion: boolean;
 }
 
@@ -102,6 +111,9 @@ export const DEFAULT_SETTINGS: Settings = {
   chatShout: 0.5,
   chatSingers: true,
   geniusToken: "",
+  bratTheme: "lime",
+  bratFuzz: 0.5,
+  bratMirror: false,
   companion: true,
 };
 
@@ -156,6 +168,9 @@ export function sanitizeSettings(input: unknown): Settings {
     chatShout: clamp(v.chatShout, 0, 1, d.chatShout),
     chatSingers: bool(v.chatSingers, d.chatSingers),
     geniusToken: token(v.geniusToken),
+    bratTheme: oneOf(BRAT_THEMES, v.bratTheme, d.bratTheme),
+    bratFuzz: clamp(v.bratFuzz, 0, 1, d.bratFuzz),
+    bratMirror: bool(v.bratMirror, d.bratMirror),
     companion: bool(v.companion, d.companion),
   };
 }

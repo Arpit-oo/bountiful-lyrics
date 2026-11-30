@@ -18,12 +18,13 @@ use tauri::{
     WebviewWindowBuilder, WindowEvent, Wry,
 };
 
-const STYLES: [(&str, &str); 5] = [
+const STYLES: [(&str, &str); 6] = [
     ("constellation", "Constellation"),
     ("garden", "Garden"),
     ("fisheye", "Fisheye"),
     ("codestyle", "Codestyle"),
     ("chat", "Texting"),
+    ("brat", "Brat"),
 ];
 const FRAME_ORDER: [&str; 7] = ["track", "theme", "settings", "loudness", "lyrics", "singers", "clock"];
 const IDLE_LABEL: &str = "idle";
@@ -187,6 +188,12 @@ fn publish_view(app: &AppHandle) {
     let _ = app.emit("view", view);
 }
 
+/// The window picked a style with a number key: drop the tray override so Spotify's style shows.
+#[tauri::command]
+fn follow_spotify(app: AppHandle) {
+    select_style(&app, None);
+}
+
 fn select_style(app: &AppHandle, style: Option<String>) {
     let state = app.state::<Shared>();
     for (item_style, item) in state.style_items.lock().unwrap().iter() {
@@ -347,7 +354,7 @@ fn main() {
             style_items: Mutex::new(Vec::new()),
             outbox: Arc::new(Mutex::new(None)),
         })
-        .invoke_handler(tauri::generate_handler![snapshot, view_state, close_idle, control])
+        .invoke_handler(tauri::generate_handler![snapshot, view_state, close_idle, control, follow_spotify])
         .setup(move |app| {
             let handle = app.handle().clone();
             build_tray(&handle)?;

@@ -227,16 +227,46 @@ export const CORE_CSS = `
 .bl-edge-comet{opacity:0;background:var(--bl-glow-light,#fff);border-radius:99px;box-shadow:0 0 calc(var(--bl-glow-blur)*.35) calc(var(--bl-glow-w)*1.2) var(--bl-glow-a),0 0 calc(var(--bl-glow-blur)*1.4) calc(var(--bl-glow-w)*4) color-mix(in srgb,var(--bl-glow-a) 70%,transparent)}
 .bl-edge-top .bl-edge-comet,.bl-edge-bottom .bl-edge-comet{right:auto;width:45%}
 .bl-edge-left .bl-edge-comet,.bl-edge-right .bl-edge-comet{bottom:auto;height:45%}
-/* Orbit: a half-frame arc that steps around the edge on each beat. */
-.bl-orbit{position:absolute;inset:0;display:none;overflow:hidden;box-sizing:border-box;border:calc(var(--bl-glow-w)*1.6 + 1px) solid transparent;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.bl-orbit-bloom{border-width:calc(var(--bl-glow-w)*5 + 18px);filter:blur(calc(var(--bl-glow-blur)*.4));opacity:1}
-.bl-glow[data-mode="orbit"] .bl-orbit{display:block}
-.bl-glow[data-mode="orbit"] .bl-glow-layer{opacity:.22}
+/* Orbit: a lit arc drifting around the frame, surging on the beat, with a counter-turning echo,
+   a soft spill of light inward and a lantern at its head. Rotation and levels are set per frame. */
+.bl-orbit{position:absolute;inset:0;display:none;overflow:hidden;box-sizing:border-box;border:calc(var(--bl-glow-w)*1.6 + 1px) solid transparent;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.85}
+/* Bloom: a softer falloff instead of a hard band, so no inner edge shows. */
+.bl-orbit-bloom{border:0;-webkit-mask:linear-gradient(90deg,#000 calc(var(--bl-glow-w)*1.5),rgba(0,0,0,.3) calc(var(--bl-glow-w)*3 + 8px),transparent calc(var(--bl-glow-w)*6 + 26px),transparent calc(100% - var(--bl-glow-w)*6 - 26px),rgba(0,0,0,.3) calc(100% - var(--bl-glow-w)*3 - 8px),#000 calc(100% - var(--bl-glow-w)*1.5)),linear-gradient(180deg,#000 calc(var(--bl-glow-w)*1.5),rgba(0,0,0,.3) calc(var(--bl-glow-w)*3 + 8px),transparent calc(var(--bl-glow-w)*6 + 26px),transparent calc(100% - var(--bl-glow-w)*6 - 26px),rgba(0,0,0,.3) calc(100% - var(--bl-glow-w)*3 - 8px),#000 calc(100% - var(--bl-glow-w)*1.5));-webkit-mask-composite:source-over;mask:linear-gradient(90deg,#000 calc(var(--bl-glow-w)*1.5),rgba(0,0,0,.3) calc(var(--bl-glow-w)*3 + 8px),transparent calc(var(--bl-glow-w)*6 + 26px),transparent calc(100% - var(--bl-glow-w)*6 - 26px),rgba(0,0,0,.3) calc(100% - var(--bl-glow-w)*3 - 8px),#000 calc(100% - var(--bl-glow-w)*1.5)),linear-gradient(180deg,#000 calc(var(--bl-glow-w)*1.5),rgba(0,0,0,.3) calc(var(--bl-glow-w)*3 + 8px),transparent calc(var(--bl-glow-w)*6 + 26px),transparent calc(100% - var(--bl-glow-w)*6 - 26px),rgba(0,0,0,.3) calc(100% - var(--bl-glow-w)*3 - 8px),#000 calc(100% - var(--bl-glow-w)*1.5));mask-composite:add}
+/* The haze needs no blur: a soft inward falloff mask turns the arc into light washing off the edge. */
+.bl-orbit-haze{border:0;-webkit-mask:linear-gradient(90deg,#000,rgba(0,0,0,.35) 6cqmin,transparent 24cqmin,transparent calc(100% - 24cqmin),rgba(0,0,0,.35) calc(100% - 6cqmin),#000),linear-gradient(180deg,#000,rgba(0,0,0,.35) 6cqmin,transparent 24cqmin,transparent calc(100% - 24cqmin),rgba(0,0,0,.35) calc(100% - 6cqmin),#000);-webkit-mask-composite:source-over;mask:linear-gradient(90deg,#000,rgba(0,0,0,.35) 6cqmin,transparent 24cqmin,transparent calc(100% - 24cqmin),rgba(0,0,0,.35) calc(100% - 6cqmin),#000),linear-gradient(180deg,#000,rgba(0,0,0,.35) 6cqmin,transparent 24cqmin,transparent calc(100% - 24cqmin),rgba(0,0,0,.35) calc(100% - 6cqmin),#000);mask-composite:add;mix-blend-mode:screen;opacity:.4}
+.bl-glow[data-mode="orbit"] .bl-orbit,.bl-glow[data-mode="orbit"] .bl-orbit-head,.bl-glow[data-mode="orbit"] .bl-orbit-spill{display:block}
 .bl-glow[data-mode="orbit"] .bl-glow-spot{display:none}
-.bl-orbit{opacity:.85}
-.bl-orbit-drift,.bl-orbit-beat{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
-.bl-orbit-wide{opacity:0;background:conic-gradient(from -40deg,transparent 0deg,color-mix(in srgb,var(--bl-glow-b) 60%,transparent) 50deg,var(--bl-glow-a) 140deg,var(--bl-glow-light,#fff) 205deg,var(--bl-glow-light,#fff) 214deg,transparent 220deg,transparent 360deg)!important}
-.bl-orbit-spin{position:absolute;left:0;top:0;width:150cqmax;height:150cqmax;margin:-75cqmax 0 0 -75cqmax;background:conic-gradient(from 0deg,transparent 0deg,var(--bl-glow-b) 30deg,var(--bl-glow-a) 85deg,var(--bl-glow-light,#fff) 140deg,var(--bl-glow-light,#fff) 176deg,transparent 180deg,transparent 360deg);will-change:transform}
+.bl-orbit-rot{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
+.bl-orbit-spin{position:absolute;left:0;top:0;width:150cqmax;height:150cqmax;margin:-75cqmax 0 0 -75cqmax;background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--bl-glow-b) 70%,transparent) 30deg,var(--bl-glow-a) 95deg,color-mix(in srgb,var(--bl-glow-a) 55%,var(--bl-glow-light,#fff)) 140deg,var(--bl-glow-light,#fff) 168deg,var(--bl-glow-light,#fff) 172deg,transparent 184deg,transparent 360deg)}
+/* The echo turns the other way, so its bright edge leads at the start of its gradient. */
+.bl-orbit-echo{opacity:.55;background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--bl-glow-light,#fff) 70%,var(--bl-glow-b)) 6deg,var(--bl-glow-b) 34deg,color-mix(in srgb,var(--bl-glow-a) 40%,transparent) 80deg,transparent 120deg,transparent 360deg)}
+.bl-orbit-wide{opacity:0;background:conic-gradient(from -40deg,transparent 0deg,color-mix(in srgb,var(--bl-glow-b) 60%,transparent) 50deg,var(--bl-glow-a) 140deg,var(--bl-glow-light,#fff) 205deg,var(--bl-glow-light,#fff) 214deg,transparent 224deg,transparent 360deg)}
+.bl-orbit-head,.bl-orbit-spill{position:absolute;left:0;top:0;display:none;border-radius:50%;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity}
+.bl-orbit-head{background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-light,#fff) 75%,var(--bl-glow-a)) 0,color-mix(in srgb,var(--bl-glow-a) 70%,transparent) 9%,color-mix(in srgb,var(--bl-glow-a) 22%,transparent) 30%,transparent 62%)}
+.bl-orbit-spill{background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-a) 45%,transparent) 0,color-mix(in srgb,var(--bl-glow-b) 18%,transparent) 35%,transparent 65%)}
 .bl-glow-spot{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-a) 80%,#fff) 0,var(--bl-glow-a) 12%,color-mix(in srgb,var(--bl-glow-a) 25%,transparent) 34%,transparent 62%);opacity:.26;mix-blend-mode:screen;will-change:transform}
 .bl-glow-spot-b{background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-b) 80%,#fff) 0,var(--bl-glow-b) 12%,color-mix(in srgb,var(--bl-glow-b) 25%,transparent) 34%,transparent 62%)}
+/* Brat: flat colour, lowercase squeezed Arial in a justified block, a little lo-fi blur. */
+.bl-brat{position:absolute;inset:0;overflow:hidden;--bg:#8ace00;--ink:#000;--sx:.82}
+.bl-stage[data-brat-theme="white"] .bl-brat{--bg:#fff}
+.bl-stage[data-brat-theme="sweat"] .bl-brat{--bg:#0a00a8;--ink:#e00000}
+.bl-brat.bl-brat-alt{--bg:#fff;--ink:#000}
+.bl-stage[data-brat-theme="white"] .bl-brat.bl-brat-alt{--bg:#8ace00}
+.bl-brat.bl-brat-loud{--bg:#0a00a8;--ink:#e00000}
+.bl-stage[data-brat-theme="sweat"] .bl-brat.bl-brat-loud{--bg:#e00000;--ink:#0a00a8}
+.bl-stage[data-brat-mirror="1"] .bl-brat{--sx:-.82}
+.bl-brat.bl-brat-loud{--sx:1}
+.bl-stage[data-brat-mirror="1"] .bl-brat.bl-brat-loud{--sx:-1}
+/* Brat paints its own flat card: no edge glow. */
+.bl-stage[data-style="brat"] .bl-glow{display:none}
+.bl-brat-bg{position:absolute;inset:0;display:none;background:var(--bg);transition:background-color .45s ease}
+.bl-stage[data-bg="black"] .bl-brat-bg{display:block}
+.bl-brat-host{position:absolute;inset:0;pointer-events:none}
+.bl-brat-block{position:absolute;left:50%;top:50%;box-sizing:border-box;font-family:Arial,Arimo,"Liberation Sans",Helvetica,sans-serif;font-weight:400;line-height:1.02;letter-spacing:-.012em;word-spacing:.02em;text-transform:lowercase;text-align:left;color:var(--ink);overflow-wrap:normal;hyphens:none;transform:translate(-50%,-50%) scaleX(var(--sx));filter:blur(calc(var(--bl-brat-fuzz,.5)*.03em));transition:color .45s ease,opacity .32s ease,filter .32s ease}
+.bl-brat-block.bl-brat-justify{text-align:justify;text-align-last:justify}
+.bl-brat-loud .bl-brat-block{font-family:"Arial Black","Arial Bold",Arial,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;filter:none}
+.bl-brat-w{opacity:0;filter:blur(.12em);transition:opacity .28s ease-out,filter .34s ease-out}
+.bl-brat-w.bl-brat-on{opacity:1;filter:none}
+.bl-brat-block.bl-brat-out{opacity:0;filter:blur(.12em)}
+@media (prefers-reduced-motion:reduce){.bl-brat *{transition:none!important}}
 `;
