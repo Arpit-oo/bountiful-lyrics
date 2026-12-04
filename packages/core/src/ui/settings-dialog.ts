@@ -1,5 +1,5 @@
 import { FONT_LABELS, FONT_STACKS } from "../fonts";
-import { BACKGROUND_IDS, BRAT_THEMES, DEFAULT_SETTINGS, DISPLAY_IDS, FONT_IDS, GLOW_ANIMATIONS, STYLE_IDS, type Settings } from "../settings";
+import { BACKGROUND_IDS, BRAT_THEMES, RISO_PAPERS, RISO_SWITCHES, ZINE_PAPERS, DEFAULT_SETTINGS, DISPLAY_IDS, FONT_IDS, GLOW_ANIMATIONS, STYLE_IDS, type Settings } from "../settings";
 
 const STYLE_INFO: Record<Settings["style"], { name: string; blurb: string; art: string }> = {
   constellation: {
@@ -21,6 +21,21 @@ const STYLE_INFO: Record<Settings["style"], { name: string; blurb: string; art: 
     name: "Codestyle",
     blurb: "Lyrics typed out as code",
     art: `<svg viewBox="0 0 120 70" font-family="Consolas,monospace" font-weight="700"><text x="60" y="22" font-size="8" text-anchor="middle" fill="currentColor" opacity=".4">i.got.that</text><text x="60" y="34" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">off(black, cadillac)</text><text x="54" y="50" font-size="11" text-anchor="middle" fill="currentColor">// midnight</text><rect x="92" y="41" width="6" height="11" fill="#ff3b4e"/></svg>`,
+  },
+  zine: {
+    name: "Zine",
+    blurb: "Photocopied lyric wall, stamped in red",
+    art: `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#ece3cb"/><g fill="#1c1a17" opacity=".75"><rect x="8" y="5" width="104" height="2.4" rx="1"/><rect x="8" y="11" width="91" height="2.4" rx="1"/><rect x="8" y="17" width="78" height="2.4" rx="1"/><rect x="8" y="23" width="95" height="2.4" rx="1"/><rect x="8" y="29" width="82" height="2.4" rx="1"/><rect x="8" y="35" width="99" height="2.4" rx="1"/><rect x="8" y="41" width="86" height="2.4" rx="1"/><rect x="8" y="47" width="103" height="2.4" rx="1"/><rect x="8" y="53" width="90" height="2.4" rx="1"/><rect x="8" y="59" width="77" height="2.4" rx="1"/></g><path d="M92 8h20v14H96zM88 40h24v12H90z" fill="#1c1a17"/><g fill="#e3202c" style="mix-blend-mode:multiply" font-family="Impact,sans-serif"><text x="24" y="34" font-size="22" textLength="72" lengthAdjust="spacingAndGlyphs" transform="scale(1 1.15)" dy="-3">LET IT</text><text x="24" y="62" font-size="22" textLength="72" lengthAdjust="spacingAndGlyphs">HAPPEN</text></g><polygon points="60,12 63,21 72,21 65,26 67,35 60,30 53,35 55,26 48,21 57,21" fill="#e3202c" opacity=".9"/></svg>`,
+  },
+  riso: {
+    name: "Riso",
+    blurb: "Red ink poster, one word in script",
+    art: `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#2b1734"/><g fill="#ff4a33"><rect x="8" y="8" width="26" height="16"/><rect x="88" y="46" width="24" height="16"/><text x="62" y="16" font-size="8" font-weight="800" font-family="Arial,sans-serif">came a time</text><text x="12" y="62" font-size="8" font-weight="800" font-family="Arial,sans-serif">brought you</text><text x="20" y="46" font-size="26" font-style="italic" font-family="Brush Script MT,cursive" transform="rotate(-6 60 40)">starfall</text></g><path d="M70 20q8 6 10 14" stroke="#ff4a33" stroke-width="1.4" fill="none"/></svg>`,
+  },
+  riot: {
+    name: "Riot",
+    blurb: "Protest poster, words slammed in white",
+    art: `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#e3121e"/><g fill="#170a0b" font-family="Impact,sans-serif" opacity=".9"><text x="-4" y="20" font-size="22">SWORDS W</text><text x="-10" y="44" font-size="22">PONS WEA</text><text x="-2" y="68" font-size="22">RDS WEAP</text></g><rect x="30" y="12" width="60" height="46" fill="#e3121e"/><g fill="#efe9dc" font-family="Impact,sans-serif"><text x="34" y="42" font-size="34">W</text><text x="58" y="27" font-size="15" textLength="28" lengthAdjust="spacingAndGlyphs">ORDS</text><text x="58" y="42" font-size="15" textLength="28" lengthAdjust="spacingAndGlyphs">ARE</text><text x="34" y="56" font-size="14" textLength="52" lengthAdjust="spacingAndGlyphs">WEAPONS</text></g></svg>`,
   },
   brat: {
     name: "Brat",
@@ -328,6 +343,8 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
   const doc = host.ownerDocument;
   let s: Settings = { ...settings };
   let tab: Tab = "lyrics";
+  /** The style picker shows four cards until it is opened up. */
+  let allStyles = false;
   const set = (patch: Partial<Settings>, rerender = false) => {
     s = { ...s, ...patch };
     onChange(patch);
@@ -395,7 +412,10 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
 
   const renderLyrics = () => {
     const cards = h("div", "bl-cards");
-    for (const id of STYLE_IDS) {
+    // Four cards, always including the one in use; the rest behind "All styles".
+    const shown: Array<(typeof STYLE_IDS)[number]> = allStyles ? [...STYLE_IDS] : STYLE_IDS.slice(0, 4);
+    if (!allStyles && !shown.includes(s.style)) shown[3] = s.style;
+    for (const id of shown) {
       const info = STYLE_INFO[id];
       const card = h("button", "bl-card");
       card.type = "button";
@@ -406,6 +426,14 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
       card.addEventListener("click", () => set({ style: id }, true));
       cards.append(card);
     }
+    const more = h("button", "bl-cards-more", allStyles ? "Show fewer" : `All styles (${STYLE_IDS.length})`);
+    more.type = "button";
+    more.setAttribute("aria-expanded", String(allStyles));
+    more.addEventListener("click", () => {
+      allStyles = !allStyles;
+      render();
+    });
+    cards.append(more);
     const fonts = h("div", "bl-fonts");
     for (const id of FONT_IDS) {
       const b = h("button", "bl-font");
@@ -440,6 +468,57 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
     }
     if (s.style === "fisheye" || s.style === "codestyle") {
       parts.push(section("Lens", row("Tilt", slider(0, 1, 0.05, s.tilt, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Tilt", (tilt) => set({ tilt })), "Each lyric leans and bends a little, like a real lens")));
+    }
+    if (s.style === "zine") {
+      parts.push(
+        section(
+          "Zine",
+          row("Paper", segmented(ZINE_PAPERS, { classic: "Classic", album: "From the album", night: "Night", custom: "My colours" }, s.zinePaper, "Paper", (zinePaper) => set({ zinePaper }, true)), "Classic is cream, black and red. From the album tints the paper and inks from the cover. Night prints pale text on dark paper. Pick Album art as the backdrop to print the cover faintly across the page"),
+          ...(s.zinePaper === "custom"
+            ? [
+                row("Paper colour", colorWheel(s.zinePaperColor, "Paper colour", (zinePaperColor) => set({ zinePaperColor }))),
+                row("Text", colorWheel(s.zineTextColor, "Text", (zineTextColor) => set({ zineTextColor })), "The lyric wall behind the stamp"),
+                row("Stamp", colorWheel(s.zineStampColor, "Stamp", (zineStampColor) => set({ zineStampColor })), "The big line being sung, and its icon"),
+              ]
+            : []),
+          row("Letter border", toggle(s.zineRim, "Letter border", (zineRim) => set({ zineRim })), "A ragged edge of paper round the big letters. Off prints them straight onto the text"),
+          row("Toner smears", toggle(s.zineSmears, "Toner smears", (zineSmears) => set({ zineSmears })), "Faint photocopier smears down the edges of the wall"),
+          row("Shouting", slider(0, 1, 0.05, s.chatShout, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Shouting", (chatShout) => set({ chatShout })), "The loudest lines stamp wider, with a misprinted edge. Needs Spotify's audio analysis"),
+          row("One side per singer", toggle(s.chatSingers, "One side per singer", (chatSingers) => set({ chatSingers })), "Duets: the second singer's lines are stamped in blue. Needs a Genius token"),
+          row("Genius token", geniusInput(s.geniusToken, (geniusToken) => set({ geniusToken })), "Free: genius.com/api-clients → New API Client → Generate Access Token. Paste it here. Only sent to Genius"),
+        ),
+      );
+    }
+    if (s.style === "riot") {
+      parts.push(
+        section(
+          "Riot",
+          row("Shouting", slider(0, 1, 0.05, s.chatShout, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Shouting", (chatShout) => set({ chatShout })), "The loudest lines slam bigger and shake the wall. Needs Spotify's audio analysis"),
+          row("One side per singer", toggle(s.chatSingers, "One side per singer", (chatSingers) => set({ chatSingers })), "Duets: the second singer prints in yellow. Needs a Genius token"),
+          row("Genius token", geniusInput(s.geniusToken, (geniusToken) => set({ geniusToken })), "Free: genius.com/api-clients → New API Client → Generate Access Token. Paste it here. Only sent to Genius"),
+        ),
+      );
+    }
+    if (s.style === "riso") {
+      parts.push(
+        section(
+          "Riso",
+          row("Paper", segmented(RISO_PAPERS, { plum: "Plum & red", album: "From the album", cream: "Cream", custom: "My colours" }, s.risoPaper, "Paper", (risoPaper) => set({ risoPaper }, true)), "From the album mixes the paper and inks from the cover; My colours lets you pick all three. Pick Album art or Cinematic as the backdrop to print the cover across the page too"),
+          ...(s.risoPaper === "custom"
+            ? [
+                row("Paper colour", colorWheel(s.risoPaperColor, "Paper colour", (risoPaperColor) => set({ risoPaperColor })), "Dark papers make the inks glow; light ones print like cream stock"),
+                row("Ink", colorWheel(s.risoInkColor, "Ink", (risoInkColor) => set({ risoInkColor })), "The words, the star and the photo crops"),
+                row("Second ink", colorWheel(s.risoPopColor, "Second ink", (risoPopColor) => set({ risoPopColor })), "The off-register shadow behind the big word, and a duet's second singer"),
+              ]
+            : []),
+          row("Album photos", toggle(s.risoPhotos, "Album photos", (risoPhotos) => set({ risoPhotos })), "Halftone crops of the cover in the gaps between words"),
+          row("Shooting star", toggle(s.risoStar, "Shooting star", (risoStar) => set({ risoStar })), "A star falls onto the big word as it is sung"),
+          row("Line change", segmented(RISO_SWITCHES, { fade: "Fade", mix: "Mix it up" }, s.risoSwitch, "Line change", (risoSwitch) => set({ risoSwitch })), "Fade is the original soft swap. Mix it up lets each line leave its own way: fade, float up, drop, fly apart or linger as a faint echo"),
+          row("Shouting", slider(0, 1, 0.05, s.chatShout, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Shouting", (chatShout) => set({ chatShout })), "The loudest lines print bigger, with a pink misregistered layer. Needs Spotify's audio analysis"),
+          row("One side per singer", toggle(s.chatSingers, "One side per singer", (chatSingers) => set({ chatSingers })), "Duets: the second singer prints in yellow ink. Needs a Genius token"),
+          row("Genius token", geniusInput(s.geniusToken, (geniusToken) => set({ geniusToken })), "Free: genius.com/api-clients → New API Client → Generate Access Token. Paste it here. Only sent to Genius"),
+        ),
+      );
     }
     if (s.style === "brat") {
       parts.push(

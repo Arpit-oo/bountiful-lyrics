@@ -5,6 +5,9 @@ import type { SyncedLyrics } from "./lyrics/model";
 import type { BackgroundId, Settings } from "./settings";
 import { NightSky } from "./sky";
 import { BratRenderer } from "./styles/brat";
+import { RisoRenderer } from "./styles/riso";
+import { RiotRenderer } from "./styles/riot";
+import { ZineRenderer } from "./styles/zine";
 import { ChatRenderer } from "./styles/chat";
 import type { LoudSegment } from "./timing/loudness";
 import { CodestyleRenderer } from "./styles/codestyle";
@@ -20,7 +23,7 @@ export interface StageLayers {
   transparent: boolean;
 }
 
-const RENDERERS = { chat: ChatRenderer, codestyle: CodestyleRenderer, constellation: ConstellationRenderer, fisheye: FisheyeRenderer, garden: GardenRenderer, brat: BratRenderer };
+const RENDERERS = { chat: ChatRenderer, codestyle: CodestyleRenderer, constellation: ConstellationRenderer, fisheye: FisheyeRenderer, garden: GardenRenderer, brat: BratRenderer, zine: ZineRenderer, riso: RisoRenderer, riot: RiotRenderer };
 
 type ResolvedBackground = Exclude<BackgroundId, "auto"> | "none";
 
@@ -30,8 +33,8 @@ export function resolveBackground(settings: Pick<Settings, "background" | "style
   if (settings.background !== "auto") return settings.background;
   if (settings.style === "garden") return "gradient";
   if (settings.style === "chat") return "cinematic";
-  // Brat paints its own flat card, which shows on "black".
-  if (settings.style === "brat") return "black";
+  // These paint their own page, which shows on "black".
+  if (settings.style === "brat" || settings.style === "zine" || settings.style === "riso" || settings.style === "riot") return "black";
   return settings.style === "constellation" ? "black" : "ambient";
 }
 
@@ -93,6 +96,24 @@ export class Stage {
     this.el.style.setProperty("--bl-brat-fuzz", String(settings.bratFuzz));
     this.el.dataset.bratTheme = settings.bratTheme;
     this.el.dataset.bratMirror = settings.bratMirror ? "1" : "0";
+    this.el.dataset.zinePaper = settings.zinePaper;
+    this.el.dataset.zineSmears = settings.zineSmears ? "1" : "0";
+    this.el.dataset.zineRim = settings.zineRim ? "1" : "0";
+    this.el.style.setProperty("--bl-zine-paper", settings.zinePaperColor);
+    this.el.style.setProperty("--bl-zine-text", settings.zineTextColor);
+    this.el.style.setProperty("--bl-zine-stamp-ink", settings.zineStampColor);
+    // Zine keeps Jost for the wall and Anton for the stamp unless a different face is picked.
+    this.el.style.setProperty("--bl-zine-wall", settings.font === "jakarta" ? `"BL Jost"` : FONT_STACKS[settings.font]);
+    this.el.style.setProperty("--bl-zine-stamp", settings.font === "jakarta" ? `"BL Anton"` : FONT_STACKS[settings.font]);
+    this.el.dataset.risoPaper = settings.risoPaper;
+    this.el.dataset.risoSwitch = settings.risoSwitch;
+    // Riso's big word keeps its script unless a different face is picked.
+    this.el.style.setProperty("--bl-riso-script", settings.font === "jakarta" ? `"BL Yellowtail"` : FONT_STACKS[settings.font]);
+    this.el.style.setProperty("--bl-riso-paper", settings.risoPaperColor);
+    this.el.style.setProperty("--bl-riso-ink", settings.risoInkColor);
+    this.el.style.setProperty("--bl-riso-pop", settings.risoPopColor);
+    this.el.dataset.risoPhotos = settings.risoPhotos ? "1" : "0";
+    this.el.dataset.risoStar = settings.risoStar ? "1" : "0";
     this.el.style.setProperty("--bl-star-scale", String(settings.starScale));
     this.el.style.setProperty("--bl-star-text", String(settings.starTextScale));
     this.el.style.setProperty("--bl-tilt", String(settings.tilt));
@@ -149,6 +170,9 @@ export class Stage {
     this.el.style.setProperty("--bl-grad-c", mix(secondary, "#000000", 0.82));
     this.el.style.setProperty("--bl-grain-base", mix(primary, "#0e0d0c", 0.8));
     this.el.style.setProperty("--bl-pulse", mix(primary, "#ffffff", 0.2));
+    // The album's own two colours, untouched, for styles that build their own palette from them.
+    this.el.style.setProperty("--bl-album-a", primary);
+    this.el.style.setProperty("--bl-album-b", secondary);
     // Chat bubbles: text goes white or black depending on how light the bubble is.
     const ink = (hex: string) => {
       const c = Number.parseInt(hex.slice(1), 16);

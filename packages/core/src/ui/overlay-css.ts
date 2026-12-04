@@ -108,6 +108,9 @@ export const OVERLAY_CSS = `
 .bl-field-hint{font-size:12.5px;color:rgba(255,255,255,.48)}
 .bl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .bl-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 10px 14px;border:1.5px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(255,255,255,.03);color:#fff;text-align:left;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,transform .15s ease}
+.bl-cards-more{grid-column:1/-1;justify-self:center;padding:12px 28px;border:1.5px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.bl-cards-more:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
+.bl-cards-more:focus-visible{outline:2px solid var(--bl-accent,#fff);outline-offset:2px}
 .bl-card:hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}
 .bl-card[aria-pressed="true"]{border-color:var(--bl-accent,#fff);background:color-mix(in srgb,var(--bl-accent,#fff) 10%,transparent)}
 .bl-card-art{display:block;width:100%;aspect-ratio:12/7;border-radius:10px;background:#000;color:#fff;margin-bottom:8px;overflow:hidden}

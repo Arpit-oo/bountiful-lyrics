@@ -157,7 +157,7 @@ Three ways to view it, switchable from the bottom bar or Settings → Open in:
 - **Fullscreen**: takes over the screen. Press `F` to toggle, `Space` to play or pause, `Esc` to close.
 - **Pop-out window**: a separate always-on-top window for another monitor. Drag anywhere to move it, drag an edge or corner to resize (applied when you let go), double-click for fullscreen. It remembers its size and place and keeps animating when Spotify is minimised.
 
-Keys while open: `B` or `Esc` close, `F` fullscreen, `P` pop-out, `I` inside Spotify, `S` settings, `1`-`6` styles, `A` album art or style backdrop, `G` glow mode, `L` hide lyrics, arrows seek and volume, `M` mute.
+Keys while open: `B` or `Esc` close, `F` fullscreen, `P` pop-out, `I` inside Spotify, `S` settings, `1`-`9`, `0` and `-` styles, `A` album art or style backdrop, `G` glow mode, `L` hide lyrics, arrows seek and volume, `M` mute.
 
 Styles:
 
@@ -166,13 +166,16 @@ Styles:
 - **Fisheye**: a rolling 3D drum of words with icons and accent chips.
 - **Codestyle**: lyrics typed as code.
 - **Texting**: lyrics play out as a text conversation. Blue and grey bubbles in runs of two or three, typing dots in the gaps, and the odd shared-location card. Bubble colours are adjustable.
+- **Zine**: the whole song as one dense, justified block of photocopied type on paper, scrolling as it's sung, with the line being sung picked out in full ink. Over it, that line is stamped huge in condensed capitals, word by word, on a soft patch of paper so it always reads clearly, with a nautical star or a tattoo-flash glyph when a word calls for one (a heart for love, a moon for night, a flame for fire...). Sung lines sometimes get a word inked out. Paper (in Settings): Classic is cream, black and red; From the album tints the paper and stamp from the cover; Night prints pale text on dark paper; My colours lets you pick paper, text and stamp. The ragged paper border round the big letters and the toner smears can each be switched off. With Album art as the backdrop, the cover is printed faintly across the page. Shouted lines stamp wider; a duet's second singer stamps in a second ink. Lettering: Jost and Anton (OFL, bundled), or your chosen font.
+- **Riso**: a two-colour risograph poster. Each line's biggest word is written huge in script with a slightly off-register second ink; the rest is scattered around it in lowercase phrases, halftone crops of the album cover land in the gaps as the words are sung, and a shooting star falls onto the big word. The line just sung stays faintly underneath, like a second pass through the printer. Paper (in Settings): Plum & red is the original poster, From the album mixes the paper and inks from the cover's colours, Cream prints strong inks on off-white. Line change: Fade is the original soft swap; Mix it up lets each line leave its own way (fade, float up, drop, fly apart or linger as a faint echo). Pick Album art or Cinematic as the backdrop and the cover is printed big and faint across the page. Shouted lines print bigger and more off-register; a duet's second singer prints in the second ink. Lettering: Yellowtail (Apache 2.0) and Plus Jakarta Sans (bundled).
+- **Riot**: a protest poster. Red paper wallpapered in crushed black condensed lockups of the line being sung, so the wall changes with every line (it starts on the song's hook). The same line is slammed in the middle in worn white type with a red knockout edge, word by word, with the next line in small capitals underneath. Shouted lines shake the wall; a duet's second singer prints in yellow. Lettering: Anton (OFL, bundled).
 - **Brat**: a flat lime card with lowercase, squeezed, slightly blurry Arial in a justified block. Few words come in huge, long lines pack tight, words fade up as they're sung. Shouted lines flip to heavy blue-and-red capitals, and a duet's second singer gets the white version. Colours (lime, white, blue & red), fuzz and mirror are in settings.
 
 Backgrounds: Match style, Atmospheric gradient (Garden's default), Cinematic blur, Ambient album colours, Frosted album art, Film grain, Night sky or Black. Backdrops lift softly on the beat. The cover/star button in the bottom bar flips between album art and the style's own backdrop.
 
 Edge glow: Music Sync (default) walks light around the screen edges on the beat, like a lit monitor bezel; Breathe, Drift and Still are calmer.
 
-Settings (gear icon) has tabs for Lyrics, Look, Colour, Edge glow and More: style cards, ten fonts (including bubbly, retro script, hand-drawn and tall poster faces), star and word size for Constellation, Tilt for Fisheye and Codestyle, bubble colours for Texting, colour wheels for manual colours.
+Settings (gear icon) has tabs for Lyrics, Look, Colour, Edge glow and More: style cards (four at a time, All styles shows the rest), ten fonts (including bubbly, retro script, hand-drawn and tall poster faces), star and word size for Constellation, Tilt for Fisheye and Codestyle, bubble colours for Texting, colour wheels for manual colours.
 
 Lyrics running early or late? Settings → Lyrics → Timing shifts the words by up to 1 second either way. Default is 0; the edge glow always stays on the beat.
 

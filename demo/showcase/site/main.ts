@@ -56,10 +56,15 @@ root.className = "bl-overlay";
 root.dataset.mode = "fullscreen";
 document.body.appendChild(root);
 
-const startStyle = new URLSearchParams(location.search).get("style") ?? "constellation";
-let settings: Settings = sanitizeSettings({ ...DEFAULT_SETTINGS, style: startStyle as Settings["style"], background: "auto", glowAnimation: "music", starScale: 1.15, starTextScale: 1.15 });
+const params = new URLSearchParams(location.search);
+const startStyle = params.get("style") ?? "constellation";
+// ?at=12000 freezes the clock there, ?bg=art picks a backdrop: for checking a look by eye.
+const frozenAt = params.has("at") ? Number(params.get("at")) : null;
+let settings: Settings = sanitizeSettings({ ...DEFAULT_SETTINGS, style: startStyle as Settings["style"], background: (params.get("bg") ?? "auto") as Settings["background"], glowAnimation: "music", starScale: 1.15, starTextScale: 1.15 });
 const stage = new Stage(root, settings, { lyrics: true, glow: true, transparent: false });
-const raw = LINES.map(([startMs, text], i) => ({ startMs, endMs: (LINES[i + 1]?.[0] ?? LOOP_MS - 600) - 250, text }));
+// ?lyrics=line one|line two swaps in other words (another script, say) on the same timing.
+const swap = params.get("lyrics")?.split("|").filter(Boolean);
+const raw = LINES.map(([startMs, text], i) => ({ startMs, endMs: (LINES[i + 1]?.[0] ?? LOOP_MS - 600) - 250, text: swap?.length ? swap[i % swap.length]! : text }));
 // Fake loudness: "turn it up and let it glow" is belted, so the shouting styles have a line to shout.
 stage.setLoudness(Array.from({ length: LOOP_MS / 250 }, (_, i) => ({ startMs: i * 250, endMs: i * 250 + 250, loudness: i * 250 >= 19600 && i * 250 < 22600 ? -1 : -15 + (Math.floor((i * 250) / 3200) % 4) * 1.6 + ((i * 7) % 5) * 0.3, bright: i * 250 >= 19600 && i * 250 < 22600 ? 60 : 10 })));
 stage.setLyrics(buildSyncedLyrics(raw, "Bountiful demo", LOOP_MS));
@@ -90,7 +95,7 @@ stage.setArt(paintArt(PALETTES[0]!));
 // Looping clock: the lyric repeats so any recording length works.
 const t0 = performance.now();
 const tick = () => {
-  stage.update((performance.now() - t0) % LOOP_MS);
+  stage.update(frozenAt ?? (performance.now() - t0) % LOOP_MS);
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
@@ -129,6 +134,9 @@ const groups: Item[][] = [
     { label: "Fisheye", key: "style", patch: { style: "fisheye", background: "auto" }, title: "Fisheye", sub: "A rolling 3D word drum" },
     { label: "Codestyle", key: "style", patch: { style: "codestyle", background: "auto" }, title: "Codestyle", sub: "Lyrics typed as code" },
     { label: "Texting", key: "style", patch: { style: "chat", background: "auto" }, title: "Texting", sub: "Lyrics as a text conversation" },
+    { label: "Zine", key: "style", patch: { style: "zine", background: "auto" }, title: "Zine", sub: "Photocopied lyric wall, stamped in red" },
+    { label: "Riot", key: "style", patch: { style: "riot", background: "auto" }, title: "Riot", sub: "Protest poster, words slammed in white" },
+    { label: "Riso", key: "style", patch: { style: "riso", background: "auto" }, title: "Riso", sub: "Red ink poster, one word in script" },
     { label: "Brat", key: "style", patch: { style: "brat", background: "auto" }, title: "Brat", sub: "Lowercase, lo-fi, lime green" },
   ],
   [

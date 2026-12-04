@@ -368,8 +368,15 @@ class App {
       case "3":
       case "4":
       case "5":
-      case "6": {
-        const style = STYLE_IDS[Number(key) - 1]!;
+      case "6":
+      case "7":
+      case "8":
+      case "9":
+      case "0":
+      case "-": {
+        // 1-9, then 0 and - for the tenth and eleventh styles.
+        const style = STYLE_IDS[key === "0" ? 9 : key === "-" ? 10 : Number(key) - 1];
+        if (!style) return false;
         this.updateSettings({ style });
         this.showToast(style === "chat" ? "Texting" : style[0]!.toUpperCase() + style.slice(1));
         return true;

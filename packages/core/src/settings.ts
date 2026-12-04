@@ -1,6 +1,7 @@
 import { isHexColor } from "./color";
 
-export const STYLE_IDS = ["constellation", "garden", "fisheye", "codestyle", "chat", "brat"] as const;
+/** Styles the app offers, in number-key order. */
+export const STYLE_IDS = ["constellation", "garden", "fisheye", "codestyle", "chat", "brat", "zine", "riso", "riot"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
 export const FONT_IDS = ["jakarta", "dm", "serif", "bagel", "shrikhand", "marker", "anton", "fredoka", "gluten", "samarkan", "electro", "bethellen", "chatfavour", "didoska", "bangers", "mono"] as const;
@@ -14,6 +15,17 @@ export type DisplayId = (typeof DISPLAY_IDS)[number];
 
 export const BRAT_THEMES = ["lime", "white", "sweat"] as const;
 export type BratTheme = (typeof BRAT_THEMES)[number];
+
+export const RISO_PAPERS = ["plum", "album", "cream", "custom"] as const;
+export type RisoPaper = (typeof RISO_PAPERS)[number];
+
+export const ZINE_PAPERS = ["classic", "album", "night", "custom"] as const;
+export type ZinePaperId = (typeof ZINE_PAPERS)[number];
+
+export const RISO_SWITCHES = ["fade", "mix"] as const;
+export type RisoSwitch = (typeof RISO_SWITCHES)[number];
+
+
 
 export const GLOW_ANIMATIONS = ["music", "orbit", "default", "idle", "none"] as const;
 export type GlowAnimation = (typeof GLOW_ANIMATIONS)[number];
@@ -74,6 +86,27 @@ export interface Settings {
   bratFuzz: number;
   /** Brat: mirror every line. */
   bratMirror: boolean;
+  /** Zine: the paper and inks. "album" mixes them from the cover; "custom" uses the three below. */
+  zinePaper: ZinePaperId;
+  zinePaperColor: string;
+  zineTextColor: string;
+  zineStampColor: string;
+  /** Zine: faint toner smears down the edges of the wall. */
+  zineSmears: boolean;
+  /** Zine: a ragged rim of paper round the stamp letters, so the wall never runs into them. */
+  zineRim: boolean;
+  /** Riso: the paper and inks. "album" mixes them from the cover's colours. */
+  risoPaper: RisoPaper;
+  /** Riso: how one line gives way to the next. "fade" is the original; "mix" varies it. */
+  risoSwitch: RisoSwitch;
+  /** Riso, "custom" paper: the paper, main ink and second (off-register) ink. */
+  risoPaperColor: string;
+  risoInkColor: string;
+  risoPopColor: string;
+  /** Riso: halftone crops of the album cover in the gaps. */
+  risoPhotos: boolean;
+  /** Riso: the shooting star that falls onto the big word. */
+  risoStar: boolean;
   companion: boolean;
 }
 
@@ -114,6 +147,19 @@ export const DEFAULT_SETTINGS: Settings = {
   bratTheme: "lime",
   bratFuzz: 0.5,
   bratMirror: false,
+  zinePaper: "classic",
+  zinePaperColor: "#ece3cb",
+  zineTextColor: "#2b2621",
+  zineStampColor: "#e3202c",
+  zineSmears: true,
+  zineRim: true,
+  risoPaper: "plum",
+  risoSwitch: "fade",
+  risoPaperColor: "#2b1734",
+  risoInkColor: "#ff4a33",
+  risoPopColor: "#ff4fb3",
+  risoPhotos: true,
+  risoStar: true,
   companion: true,
 };
 
@@ -171,6 +217,19 @@ export function sanitizeSettings(input: unknown): Settings {
     bratTheme: oneOf(BRAT_THEMES, v.bratTheme, d.bratTheme),
     bratFuzz: clamp(v.bratFuzz, 0, 1, d.bratFuzz),
     bratMirror: bool(v.bratMirror, d.bratMirror),
+    zinePaper: oneOf(ZINE_PAPERS, v.zinePaper, d.zinePaper),
+    zinePaperColor: color(v.zinePaperColor, d.zinePaperColor),
+    zineTextColor: color(v.zineTextColor, d.zineTextColor),
+    zineStampColor: color(v.zineStampColor, d.zineStampColor),
+    zineSmears: bool(v.zineSmears, d.zineSmears),
+    zineRim: bool(v.zineRim, d.zineRim),
+    risoPaper: oneOf(RISO_PAPERS, v.risoPaper, d.risoPaper),
+    risoSwitch: oneOf(RISO_SWITCHES, v.risoSwitch, d.risoSwitch),
+    risoPaperColor: color(v.risoPaperColor, d.risoPaperColor),
+    risoInkColor: color(v.risoInkColor, d.risoInkColor),
+    risoPopColor: color(v.risoPopColor, d.risoPopColor),
+    risoPhotos: bool(v.risoPhotos, d.risoPhotos),
+    risoStar: bool(v.risoStar, d.risoStar),
     companion: bool(v.companion, d.companion),
   };
 }
