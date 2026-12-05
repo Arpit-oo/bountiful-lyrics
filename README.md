@@ -1,8 +1,49 @@
+<div align="center">
+
 # Bountiful Lyrics
 
-Immersive word-by-word lyrics and album-coloured edge glow for Spotify (Spicetify) and YouTube Music.
+**Lyrics you can feel.** Word-by-word lyrics in eleven hand-made styles, with an edge glow that takes its colour from the album and moves on the beat.
 
-![Bountiful Lyrics in the Garden style](docs/preview.png)
+[![Spotify via Spicetify](https://img.shields.io/badge/Spotify-Spicetify-1DB954?style=for-the-badge&logo=spotify&logoColor=white)](#install-on-spotify) [![YouTube Music](https://img.shields.io/badge/YouTube_Music-Chrome_%26_Firefox-FF0000?style=for-the-badge&logo=youtubemusic&logoColor=white)](#install-on-youtube-music-browser-extension) [![Windows companion](https://img.shields.io/badge/Desktop-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](#desktop-companion-windows) [![MIT licence](https://img.shields.io/badge/License-MIT-f5c542?style=for-the-badge)](LICENSE)
+
+<img src="docs/showcase.webp" alt="Bountiful Lyrics style tour: Fisheye, Stars, Flowers, Code, Riot, Riso and a run through the fonts" width="100%">
+
+[Install on Spotify](#install-on-spotify) · [Install on YouTube Music](#install-on-youtube-music-browser-extension) · [Styles](#styles) · [Desktop companion](#desktop-companion-windows) · [Develop](#develop)
+
+</div>
+
+## Why it's nice
+
+- **Eleven styles, all synced word by word.** Star maps, rose gardens, protest posters, risograph prints, a typewriter, a karaoke machine and more.
+- **Album-coloured edge glow** that walks the screen edges on every beat, like a lit monitor bezel.
+- **Knows who's singing.** Duets split by singer, and loud, belted lines get shouted in the styles that can shout.
+- **Sixteen fonts and eight backdrops** to mix with any style.
+- **Everywhere you listen:** inside Spotify, fullscreen, a pop-out window for a second monitor, YouTube Music, or a desktop companion.
+
+## Styles
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/styles/constellation.webp" alt="Constellation style"><br><b>Constellation</b><br><sub>Every phrase becomes a star pattern</sub></td>
+<td align="center" width="33%"><img src="docs/styles/garden.webp" alt="Garden style"><br><b>Garden</b><br><sub>Roses and vines grow from every word</sub></td>
+<td align="center" width="33%"><img src="docs/styles/fisheye.webp" alt="Fisheye style"><br><b>Fisheye</b><br><sub>A rolling 3D word drum</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/styles/codestyle.webp" alt="Codestyle style"><br><b>Codestyle</b><br><sub>Lyrics typed as code</sub></td>
+<td align="center" width="33%"><img src="docs/styles/chat.webp" alt="Texting style"><br><b>Texting</b><br><sub>The song as a text conversation</sub></td>
+<td align="center" width="33%"><img src="docs/styles/zine.webp" alt="Zine style"><br><b>Zine</b><br><sub>Photocopied lyric wall, stamped in red</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/styles/riso.webp" alt="Riso style"><br><b>Riso</b><br><sub>Two-ink risograph poster</sub></td>
+<td align="center" width="33%"><img src="docs/styles/riot.webp" alt="Riot style"><br><b>Riot</b><br><sub>Protest poster, words slammed in white</sub></td>
+<td align="center" width="33%"><img src="docs/styles/typewriter.webp" alt="Typewriter style"><br><b>Typewriter</b><br><sub>Typed key by key onto paper</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/styles/karaoke.webp" alt="Karaoke style"><br><b>Karaoke</b><br><sub>The colour wipes as it's sung</sub></td>
+<td align="center" width="33%"><img src="docs/styles/brat.webp" alt="Brat style"><br><b>Brat</b><br><sub>Lowercase, lo-fi, lime green</sub></td>
+<td align="center" width="33%"><b>+ 16 fonts</b><br><sub>bubbly, retro script, hand-drawn, poster, sci-fi, comic…</sub><br><br><b>+ 8 backdrops</b><br><sub>night sky, cinematic blur, film grain, album colours…</sub></td>
+</tr>
+</table>
 
 ## What's where
 
@@ -169,13 +210,15 @@ Styles:
 - **Zine**: the whole song as one dense, justified block of photocopied type on paper, scrolling as it's sung, with the line being sung picked out in full ink. Over it, that line is stamped huge in condensed capitals, word by word, on a soft patch of paper so it always reads clearly, with a nautical star or a tattoo-flash glyph when a word calls for one (a heart for love, a moon for night, a flame for fire...). Sung lines sometimes get a word inked out. Paper (in Settings): Classic is cream, black and red; From the album tints the paper and stamp from the cover; Night prints pale text on dark paper; My colours lets you pick paper, text and stamp. The ragged paper border round the big letters and the toner smears can each be switched off. With Album art as the backdrop, the cover is printed faintly across the page. Shouted lines stamp wider; a duet's second singer stamps in a second ink. Lettering: Jost and Anton (OFL, bundled), or your chosen font.
 - **Riso**: a two-colour risograph poster. Each line's biggest word is written huge in script with a slightly off-register second ink; the rest is scattered around it in lowercase phrases, halftone crops of the album cover land in the gaps as the words are sung, and a shooting star falls onto the big word. The line just sung stays faintly underneath, like a second pass through the printer. Paper (in Settings): Plum & red is the original poster, From the album mixes the paper and inks from the cover's colours, Cream prints strong inks on off-white. Line change: Fade is the original soft swap; Mix it up lets each line leave its own way (fade, float up, drop, fly apart or linger as a faint echo). Pick Album art or Cinematic as the backdrop and the cover is printed big and faint across the page. Shouted lines print bigger and more off-register; a duet's second singer prints in the second ink. Lettering: Yellowtail (Apache 2.0) and Plus Jakarta Sans (bundled).
 - **Riot**: a protest poster. Red paper wallpapered in crushed black condensed lockups of the line being sung, so the wall changes with every line (it starts on the song's hook). The same line is slammed in the middle in worn white type with a red knockout edge, word by word, with the next line in small capitals underneath. Shouted lines shake the wall; a duet's second singer prints in yellow. Lettering: Anton (OFL, bundled).
+- **Typewriter**: each line is typed onto a sheet of cream paper, key by key in time with the words, with uneven ink and a slight wobble on every letter. The carriage drifts as a line is typed and slides back at the end of it, and the paper feeds up a line. Loud lines (and a duet's second singer) are struck through the red half of the ribbon. Lettering: Special Elite (Apache 2.0, bundled), or your chosen font.
+- **Karaoke**: the classic machine. Two lines on screen in a bold rounded face with a dark outline, over the blurred cover; the colour wipes across each word as it is sung while the next line waits in the other slot. Count-in dots run down before a line that follows a break. In duets one singer wipes blue and the other pink; loud lines come up bigger. Lettering: Fredoka (OFL, bundled), or your chosen font.
 - **Brat**: a flat lime card with lowercase, squeezed, slightly blurry Arial in a justified block. Few words come in huge, long lines pack tight, words fade up as they're sung. Shouted lines flip to heavy blue-and-red capitals, and a duet's second singer gets the white version. Colours (lime, white, blue & red), fuzz and mirror are in settings.
 
 Backgrounds: Match style, Atmospheric gradient (Garden's default), Cinematic blur, Ambient album colours, Frosted album art, Film grain, Night sky or Black. Backdrops lift softly on the beat. The cover/star button in the bottom bar flips between album art and the style's own backdrop.
 
 Edge glow: Music Sync (default) walks light around the screen edges on the beat, like a lit monitor bezel; Breathe, Drift and Still are calmer.
 
-Settings (gear icon) has tabs for Lyrics, Look, Colour, Edge glow and More: style cards (four at a time, All styles shows the rest), ten fonts (including bubbly, retro script, hand-drawn and tall poster faces), star and word size for Constellation, Tilt for Fisheye and Codestyle, bubble colours for Texting, colour wheels for manual colours.
+Settings (gear icon) has tabs for Lyrics, Look, Colour, Edge glow and More: style cards (four at a time, All styles shows the rest), sixteen fonts (including bubbly, retro script, hand-drawn, tall poster, sci-fi and comic faces), star and word size for Constellation, Tilt for Fisheye and Codestyle, bubble colours for Texting, colour wheels for manual colours.
 
 Lyrics running early or late? Settings → Lyrics → Timing shifts the words by up to 1 second either way. Default is 0; the edge glow always stays on the beat.
 

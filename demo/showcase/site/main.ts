@@ -135,6 +135,8 @@ const groups: Item[][] = [
     { label: "Codestyle", key: "style", patch: { style: "codestyle", background: "auto" }, title: "Codestyle", sub: "Lyrics typed as code" },
     { label: "Texting", key: "style", patch: { style: "chat", background: "auto" }, title: "Texting", sub: "Lyrics as a text conversation" },
     { label: "Zine", key: "style", patch: { style: "zine", background: "auto" }, title: "Zine", sub: "Photocopied lyric wall, stamped in red" },
+    { label: "Typewriter", key: "style", patch: { style: "typewriter", background: "auto" }, title: "Typewriter", sub: "Typed key by key onto paper" },
+    { label: "Karaoke", key: "style", patch: { style: "karaoke", background: "auto" }, title: "Karaoke", sub: "The colour wipes as it's sung" },
     { label: "Riot", key: "style", patch: { style: "riot", background: "auto" }, title: "Riot", sub: "Protest poster, words slammed in white" },
     { label: "Riso", key: "style", patch: { style: "riso", background: "auto" }, title: "Riso", sub: "Red ink poster, one word in script" },
     { label: "Brat", key: "style", patch: { style: "brat", background: "auto" }, title: "Brat", sub: "Lowercase, lo-fi, lime green" },
@@ -179,3 +181,7 @@ function paintPressed(): void {
 }
 paintPressed();
 caption("Bountiful Lyrics", "Immersive lyrics for Spotify, YouTube Music and your desktop");
+
+// ?bar=0 hides the toolbar for a clean recording; window.showcase lets a recorder script drive it.
+if (params.get("bar") === "0") bar.style.display = "none";
+(window as unknown as { showcase: unknown }).showcase = { update, caption };
