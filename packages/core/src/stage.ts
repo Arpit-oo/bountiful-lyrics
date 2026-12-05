@@ -8,6 +8,8 @@ import { BratRenderer } from "./styles/brat";
 import { RisoRenderer } from "./styles/riso";
 import { RiotRenderer } from "./styles/riot";
 import { ZineRenderer } from "./styles/zine";
+import { TypewriterRenderer } from "./styles/typewriter";
+import { KaraokeRenderer } from "./styles/karaoke";
 import { ChatRenderer } from "./styles/chat";
 import type { LoudSegment } from "./timing/loudness";
 import { CodestyleRenderer } from "./styles/codestyle";
@@ -23,7 +25,7 @@ export interface StageLayers {
   transparent: boolean;
 }
 
-const RENDERERS = { chat: ChatRenderer, codestyle: CodestyleRenderer, constellation: ConstellationRenderer, fisheye: FisheyeRenderer, garden: GardenRenderer, brat: BratRenderer, zine: ZineRenderer, riso: RisoRenderer, riot: RiotRenderer };
+const RENDERERS = { chat: ChatRenderer, codestyle: CodestyleRenderer, constellation: ConstellationRenderer, fisheye: FisheyeRenderer, garden: GardenRenderer, brat: BratRenderer, zine: ZineRenderer, riso: RisoRenderer, riot: RiotRenderer, typewriter: TypewriterRenderer, karaoke: KaraokeRenderer };
 
 type ResolvedBackground = Exclude<BackgroundId, "auto"> | "none";
 
@@ -34,7 +36,9 @@ export function resolveBackground(settings: Pick<Settings, "background" | "style
   if (settings.style === "garden") return "gradient";
   if (settings.style === "chat") return "cinematic";
   // These paint their own page, which shows on "black".
-  if (settings.style === "brat" || settings.style === "zine" || settings.style === "riso" || settings.style === "riot") return "black";
+  if (settings.style === "brat" || settings.style === "zine" || settings.style === "riso" || settings.style === "riot" || settings.style === "typewriter") return "black";
+  // Karaoke sings over the cover, blown up and blurred, like a music video behind the words.
+  if (settings.style === "karaoke") return "cinematic";
   return settings.style === "constellation" ? "black" : "ambient";
 }
 
@@ -110,6 +114,9 @@ export class Stage {
     // Riso's big word keeps its script unless a different face is picked.
     this.el.style.setProperty("--bl-riso-script", settings.font === "jakarta" ? `"BL Yellowtail"` : FONT_STACKS[settings.font]);
     this.el.style.setProperty("--bl-riso-paper", settings.risoPaperColor);
+    // Typewriter keeps its typeface and Karaoke its rounded bold unless a different face is picked.
+    this.el.style.setProperty("--bl-tw-font", settings.font === "jakarta" ? `"BL Special Elite"` : FONT_STACKS[settings.font]);
+    this.el.style.setProperty("--bl-kara-font", settings.font === "jakarta" ? `"BL Fredoka"` : FONT_STACKS[settings.font]);
     this.el.style.setProperty("--bl-riso-ink", settings.risoInkColor);
     this.el.style.setProperty("--bl-riso-pop", settings.risoPopColor);
     this.el.dataset.risoPhotos = settings.risoPhotos ? "1" : "0";

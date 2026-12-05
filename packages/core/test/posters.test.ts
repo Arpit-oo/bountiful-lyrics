@@ -35,7 +35,7 @@ describe("riot", () => {
 
 describe("poster styles", () => {
   it("are selectable, in key order, and paint their own backdrops", () => {
-    expect(STYLE_IDS.slice(-3)).toEqual(["zine", "riso", "riot"]);
+    expect(STYLE_IDS.slice(6, 9)).toEqual(["zine", "riso", "riot"]);
     for (const style of ["zine", "riso", "riot"] as const) {
       expect(sanitizeSettings({ style }).style).toBe(style);
       expect(resolveBackground({ background: "auto", style }, false)).toBe("black");

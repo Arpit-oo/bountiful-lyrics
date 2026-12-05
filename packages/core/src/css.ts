@@ -246,6 +246,53 @@ export const CORE_CSS = `
 .bl-orbit-spill{background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-a) 45%,transparent) 0,color-mix(in srgb,var(--bl-glow-b) 18%,transparent) 35%,transparent 65%)}
 .bl-glow-spot{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-a) 80%,#fff) 0,var(--bl-glow-a) 12%,color-mix(in srgb,var(--bl-glow-a) 25%,transparent) 34%,transparent 62%);opacity:.26;mix-blend-mode:screen;will-change:transform}
 .bl-glow-spot-b{background:radial-gradient(circle,color-mix(in srgb,var(--bl-glow-b) 80%,#fff) 0,var(--bl-glow-b) 12%,color-mix(in srgb,var(--bl-glow-b) 25%,transparent) 34%,transparent 62%)}
+/* Typewriter: lines typed key by key onto a sheet; the carriage drifts and returns, the paper feeds up. */
+.bl-tw{position:absolute;inset:0;overflow:hidden;background:radial-gradient(130% 100% at 50% 35%,#3b2f27,#140f0c 72%);--tw-paper:#f3ebd9;--tw-ink:#1e1b18;--tw-red:#b8261f;font-size:calc(var(--bl-size)*.34)}
+.bl-tw-carriage{position:absolute;inset:0;transition:transform .18s cubic-bezier(.3,.7,.4,1);-webkit-mask-image:linear-gradient(to bottom,transparent 2%,#000 40%);mask-image:linear-gradient(to bottom,transparent 2%,#000 40%)}
+.bl-tw-carriage.bl-tw-return{transition:transform .6s cubic-bezier(.55,0,.2,1)}
+.bl-tw-paper{position:absolute;top:0;left:50%;width:min(84%,30em);margin-left:calc(min(84%,30em)/-2);box-sizing:border-box;padding:1.6em 2.2em 100cqh;background:radial-gradient(140% 60% at 50% 0,transparent 60%,rgba(120,90,40,.12)),var(--tw-paper);box-shadow:0 1.2em 3em rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.08);transition:transform .6s cubic-bezier(.45,0,.2,1)}
+.bl-tw-paper::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 9 0 0 0 -6.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px;opacity:.32;mix-blend-mode:multiply;pointer-events:none}
+.bl-tw-paper.bl-tw-still,.bl-tw-carriage.bl-tw-still{transition:none}
+.bl-tw-sheet{position:relative;font-family:var(--bl-tw-font,"BL Special Elite"),"Courier New","Raavi","Nirmala UI",monospace;color:var(--tw-ink);line-height:1.5;overflow-wrap:break-word}
+.bl-tw-line{min-height:1.5em}
+.bl-tw-word{display:inline-block;white-space:nowrap}
+.bl-tw-key{display:inline-block;opacity:0;white-space:pre}
+.bl-tw-space{display:inline}
+.bl-tw-key.bl-tw-on{opacity:var(--ink,1);transform:translateY(var(--dy,0)) rotate(var(--rot,0deg));text-shadow:0 0 .03em currentColor;animation:bl-tw-strike .14s ease-out}
+@keyframes bl-tw-strike{0%{opacity:1;transform:translateY(calc(var(--dy,0em) - .08em)) scale(1.14);filter:blur(.5px)}}
+.bl-tw-red{color:var(--tw-red)}
+.bl-tw-loud{letter-spacing:.03em}
+.bl-tw-caret{display:inline-block;width:.6em;height:.09em;margin-left:.03em;vertical-align:-.14em;background:var(--tw-ink);opacity:.75;animation:bl-tw-blink 1.05s steps(1) infinite}
+@keyframes bl-tw-blink{50%{opacity:0}}
+/* Below the typing line the sheet goes into the machine's shadow. */
+.bl-tw-platen{position:absolute;left:0;right:0;top:calc(56% + .45em);bottom:0;background:linear-gradient(to bottom,rgba(10,7,5,.35),rgba(10,7,5,.7) 1.2em,rgba(10,7,5,.88));pointer-events:none}
+.bl-tw-grain{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 9 0 0 0 -6.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px;opacity:.18;mix-blend-mode:overlay;pointer-events:none}
+.bl-tw .bl-tw-still{animation:none}
+@media (prefers-reduced-motion:reduce){.bl-tw *{animation:none!important;transition:none!important}}
+/* Karaoke: two lines in two slots; the colour wipes across each word as it is sung. */
+.bl-kara{position:absolute;inset:0;overflow:hidden;font-family:var(--bl-kara-font,"BL Fredoka"),"Raavi","Nirmala UI",sans-serif;font-weight:700;font-size:calc(var(--bl-size)*.46);--k-fill:color-mix(in oklab,var(--bl-highlight,#3fb8ff) 72%,#fff);--k-base:#fff;--k-edge:#0b0b16}
+.bl-kara-shade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.3) 55%,transparent);pointer-events:none}
+.bl-kara-stack{position:absolute;left:6%;right:6%;bottom:11%;display:flex;flex-direction:column;gap:.45em}
+.bl-kara-slot{position:relative;display:flex;min-height:1.3em}
+.bl-kara-top{justify-content:flex-start}
+.bl-kara-bottom{justify-content:flex-end;text-align:right}
+.bl-kara-line{display:flex;align-items:center;gap:.35em;max-width:100%;opacity:.88;transition:opacity .3s ease;animation:bl-kara-in .45s cubic-bezier(.2,.8,.2,1) both}
+.bl-kara-line.bl-kara-now{opacity:1}
+.bl-kara-a{--k-fill:#3fb8ff}
+.bl-kara-b{--k-fill:#ff5fae}
+.bl-kara-loud{font-size:1.2em}
+@keyframes bl-kara-in{from{opacity:0;transform:translateY(.3em)}}
+.bl-kara-line.bl-kara-out{position:absolute;top:0;animation:bl-kara-out .4s ease both}
+.bl-kara-top .bl-kara-out{left:0}
+.bl-kara-bottom .bl-kara-out{right:0}
+@keyframes bl-kara-out{from{opacity:1}to{opacity:0;transform:translateY(-.25em)}}
+.bl-kara-text{line-height:1.3;text-wrap:balance}
+.bl-kara-w{position:relative;display:inline-block;color:var(--k-base);text-shadow:0.06em 0 0 var(--k-edge),-0.06em 0 0 var(--k-edge),0 0.06em 0 var(--k-edge),0 -0.06em 0 var(--k-edge),0.042em 0.042em 0 var(--k-edge),-0.042em 0.042em 0 var(--k-edge),0.042em -0.042em 0 var(--k-edge),-0.042em -0.042em 0 var(--k-edge),0 .09em .14em rgba(0,0,0,.55)}
+.bl-kara-w::after{content:attr(data-t);position:absolute;left:0;top:0;color:var(--k-fill);text-shadow:0.06em 0 0 #fff,-0.06em 0 0 #fff,0 0.06em 0 #fff,0 -0.06em 0 #fff,0.042em 0.042em 0 #fff,-0.042em 0.042em 0 #fff,0.042em -0.042em 0 #fff,-0.042em -0.042em 0 #fff,0 0 .3em color-mix(in srgb,var(--k-fill) 55%,transparent);clip-path:inset(-30% calc(100% - var(--p,0%)) -30% -10%);pointer-events:none}
+.bl-kara-dots{display:inline-flex;gap:.2em;flex:none}
+.bl-kara-dots i{width:.3em;height:.3em;border-radius:50%;background:var(--k-fill);box-shadow:0 0 0 .07em var(--k-edge);opacity:0;transform:scale(.3);transition:opacity .25s ease,transform .25s ease}
+.bl-kara-dots[data-n="4"] i,.bl-kara-dots[data-n="3"] i:nth-child(-n+3),.bl-kara-dots[data-n="2"] i:nth-child(-n+2),.bl-kara-dots[data-n="1"] i:nth-child(1){opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.bl-kara *{animation:none!important;transition:none!important}}
 /* Brat: flat colour, lowercase squeezed Arial in a justified block, a little lo-fi blur. */
 .bl-brat{position:absolute;inset:0;overflow:hidden;--bg:#8ace00;--ink:#000;--sx:.82}
 .bl-stage[data-brat-theme="white"] .bl-brat{--bg:#fff}

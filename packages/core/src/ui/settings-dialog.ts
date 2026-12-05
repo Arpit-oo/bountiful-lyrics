@@ -37,6 +37,16 @@ const STYLE_INFO: Record<Settings["style"], { name: string; blurb: string; art: 
     blurb: "Protest poster, words slammed in white",
     art: `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#e3121e"/><g fill="#170a0b" font-family="Impact,sans-serif" opacity=".9"><text x="-4" y="20" font-size="22">SWORDS W</text><text x="-10" y="44" font-size="22">PONS WEA</text><text x="-2" y="68" font-size="22">RDS WEAP</text></g><rect x="30" y="12" width="60" height="46" fill="#e3121e"/><g fill="#efe9dc" font-family="Impact,sans-serif"><text x="34" y="42" font-size="34">W</text><text x="58" y="27" font-size="15" textLength="28" lengthAdjust="spacingAndGlyphs">ORDS</text><text x="58" y="42" font-size="15" textLength="28" lengthAdjust="spacingAndGlyphs">ARE</text><text x="34" y="56" font-size="14" textLength="52" lengthAdjust="spacingAndGlyphs">WEAPONS</text></g></svg>`,
   },
+  typewriter: {
+    name: "Typewriter",
+    blurb: "Typed key by key onto a sheet of paper",
+    art: `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#2a211b"/><rect x="18" y="4" width="84" height="70" fill="#f2ead8"/><g font-family="Courier New,monospace" font-size="9" font-weight="700" fill="#1d1a17"><text x="26" y="20" opacity=".55">hold the night</text><text x="26" y="32" opacity=".75">every word a</text><text x="26" y="44">falling st<tspan fill="#b8261f">ar</tspan>_</text></g><rect x="0" y="50" width="120" height="20" fill="#000" opacity=".45"/></svg>`,
+  },
+  karaoke: {
+    name: "Karaoke",
+    blurb: "Two lines, the colour wipes as it's sung",
+    art: `<svg viewBox="0 0 120 70"><defs><linearGradient id="kg" x1="0" x2="1"><stop offset=".55" stop-color="#38b6ff"/><stop offset=".55" stop-color="#fff"/></linearGradient></defs><rect width="120" height="70" fill="#1b2140"/><rect y="30" width="120" height="40" fill="#000" opacity=".35"/><g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="12" stroke="#0a0a14" stroke-width="2.4" paint-order="stroke"><text x="8" y="44" fill="url(#kg)">Moonlight dancing</text><text x="112" y="60" text-anchor="end" fill="#fff">on the road</text></g><g fill="#38b6ff"><circle cx="10" cy="30" r="2"/><circle cx="16" cy="30" r="2"/></g></svg>`,
+  },
   brat: {
     name: "Brat",
     blurb: "Lowercase, lo-fi, lime green",
@@ -517,6 +527,17 @@ export function openSettings(host: HTMLElement, settings: Settings, onChange: Ch
           row("Shouting", slider(0, 1, 0.05, s.chatShout, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Shouting", (chatShout) => set({ chatShout })), "The loudest lines print bigger, with a pink misregistered layer. Needs Spotify's audio analysis"),
           row("One side per singer", toggle(s.chatSingers, "One side per singer", (chatSingers) => set({ chatSingers })), "Duets: the second singer prints in yellow ink. Needs a Genius token"),
           row("Genius token", geniusInput(s.geniusToken, (geniusToken) => set({ geniusToken })), "Free: genius.com/api-clients → New API Client → Generate Access Token. Paste it here. Only sent to Genius"),
+        ),
+      );
+    }
+    if (s.style === "typewriter" || s.style === "karaoke") {
+      const kara = s.style === "karaoke";
+      parts.push(
+        section(
+          kara ? "Karaoke" : "Typewriter",
+          row("Shouting", slider(0, 1, 0.05, s.chatShout, (v) => (v === 0 ? "Off" : `${Math.round(v * 100)}%`), "Shouting", (chatShout) => set({ chatShout })), kara ? "How often loud lines come up bigger" : "How often loud lines are typed in red capitals"),
+          row("One side per singer", toggle(s.chatSingers, "One side per singer", (chatSingers) => set({ chatSingers })), kara ? "Duets: one singer wipes blue, the other pink" : "Duets: the second singer types in red"),
+          row("Genius token", geniusInput(s.geniusToken, (geniusToken) => set({ geniusToken })), "Free: genius.com/api-clients → New API Client → Generate Access Token. Used to find who sings each line"),
         ),
       );
     }

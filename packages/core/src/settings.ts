@@ -1,7 +1,7 @@
 import { isHexColor } from "./color";
 
 /** Styles the app offers, in number-key order. */
-export const STYLE_IDS = ["constellation", "garden", "fisheye", "codestyle", "chat", "brat", "zine", "riso", "riot"] as const;
+export const STYLE_IDS = ["constellation", "garden", "fisheye", "codestyle", "chat", "brat", "zine", "riso", "riot", "typewriter", "karaoke"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
 export const FONT_IDS = ["jakarta", "dm", "serif", "bagel", "shrikhand", "marker", "anton", "fredoka", "gluten", "samarkan", "electro", "bethellen", "chatfavour", "didoska", "bangers", "mono"] as const;

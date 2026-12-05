@@ -9,6 +9,7 @@ import fredoka from "@fontsource-variable/fredoka/files/fredoka-latin-wght-norma
 import gluten from "@fontsource-variable/gluten/files/gluten-latin-wght-normal.woff2";
 import mono from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2";
 import jakarta from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2";
+import specialElite from "@fontsource/special-elite/files/special-elite-latin-400-normal.woff2";
 import yellowtail from "@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2";
 import jost from "@fontsource-variable/jost/files/jost-latin-wght-normal.woff2";
 import electro from "../assets/fonts/electroharmonix.otf";
@@ -33,6 +34,8 @@ export const FONT_CSS = [
   face("BL Jost", jost),
   // Riso hero words: Yellowtail (Apache 2.0), a fat monoline script like a hand-cut screen.
   face("BL Yellowtail", yellowtail),
+  // Typewriter: Special Elite (Apache 2.0), a worn typewriter face with uneven ink.
+  face("BL Special Elite", specialElite),
   face("BL Shrikhand", shrikhand),
   face("BL Marker", marker),
   face("BL Anton", anton),
